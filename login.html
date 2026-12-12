@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c35"><title>Staff Login | PLI Agent Desk</title>
+<style>
+:root{--green:#123c35;--ink:#1c302b;--muted:#657873;--paper:#f4f7f4;--line:#dce7e1;--red:#a23b35}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}header{background:var(--green);color:#fff;padding:15px max(18px,calc((100% - 980px)/2));font-weight:800}main{max-width:480px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 8px 28px #123c3510}h1{font-size:25px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;margin:0 0 22px}label{display:block;font-size:13px;font-weight:750;margin:15px 0 6px}input{width:100%;padding:12px;border:1px solid #ccd9d2;border-radius:9px;font:inherit}button{width:100%;margin-top:20px;border:0;border-radius:10px;padding:13px;background:var(--green);color:#fff;font-weight:800;font-size:15px;cursor:pointer}button:disabled{opacity:.6}.message{display:none;margin-top:15px;padding:12px;border-radius:9px;font-size:13px}.message.show{display:block}.error{background:#fff0ef;color:var(--red)}.info{background:#edf5ef;color:#205a3b}a{color:var(--green)}.back{display:block;margin-top:18px;text-align:center;font-size:13px}
+</style></head><body><header>POSTAL INSURANCE · STAFF ACCESS</header><main><section class="card"><h1>Agent / Admin login</h1><p class="muted">Sign in with the email and password registered for your approved staff account.</p>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginButton" type="submit">Sign in</button></form>
+<div id="message" class="message" role="status"></div><a class="back" href="./">← Back to customer application page</a></section></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const form=document.getElementById('loginForm'),button=document.getElementById('loginButton'),message=document.getElementById('message');
+function show(text,kind='info'){message.textContent=text;message.className='message show '+kind;}
+const {data:{session}}=await supabase.auth.getSession();if(session)location.replace('./dashboard.html');
+form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='Signing in…';message.className='message';
+const {error}=await supabase.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+if(error){show(error.message,'error');button.disabled=false;button.textContent='Sign in';return;}location.replace('./dashboard.html');});
+</script></body></html>
