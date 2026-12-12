@@ -14,7 +14,7 @@
 <input id="inviteCode" maxlength="20" placeholder="Agent code (agents only)" aria-label="Agent code" style="padding:10px;border:1px solid var(--line);border-radius:8px">
 <button type="submit" style="background:var(--green);color:#fff">Invite staff</button></form>
 <div id="staffActionMessage" class="muted" role="status"></div><div id="staffList"><div class="empty">Loading staff…</div></div></section>
-<div class="notice">Read-only stage: customer submissions, uploads, PDF creation, agent approval and additional-admin appointment are not enabled yet. Do not accept real customer data until those protected workflows are completed.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
+<div class="notice">Staff invitations and approval are protected by the server. Customer submissions, private uploads and official PDF generation are not enabled yet; do not accept real customer data.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
@@ -40,6 +40,20 @@ else{
    else{$('applications').innerHTML='<div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Type</th><th>Status</th><th>Received</th></tr></thead><tbody>'+apps.map(a=>'<tr><td>'+esc(a.application_number||a.id)+'</td><td>'+esc(a.insurance_type)+'</td><td>'+esc(a.status)+'</td><td>'+esc(new Date(a.created_at).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>';}
    if(p.role==='primary_admin'||p.role==='admin'){
     $('staffPanel').classList.remove('hidden');
+    if(p.role!=='primary_admin') $('adminRoleOption').remove();
+    $('inviteRole').addEventListener('change',()=>{$('inviteCode').style.display=$('inviteRole').value==='agent'?'block':'none';});
+    $('inviteForm').addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      const role=$('inviteRole').value;
+      $('staffActionMessage').textContent='Sending invitation…';
+      const {data,error}=await supabase.functions.invoke('manage-staff',{body:{
+        action:'invite_staff',role,email:$('inviteEmail').value.trim(),
+        full_name:$('inviteName').value.trim(),agent_code:$('inviteCode').value.trim()
+      }});
+      if(error||data?.error){$('staffActionMessage').textContent=data?.error||error.message;return;}
+      $('staffActionMessage').textContent='Invitation sent. Account is pending until approved.';
+      $('inviteForm').reset();$('inviteCode').style.display='block';await loadStaff();
+    });
     async function loadStaff(){
     const {data:staff,error:se}=await supabase.from('staff_profiles').select('user_id,full_name,agent_code,role,status,created_at').order('created_at',{ascending:false}).limit(200);
     if(se)$('staffList').innerHTML='<div class="error">Could not load staff: '+esc(se.message)+'</div>';
