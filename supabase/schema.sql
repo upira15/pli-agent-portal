@@ -36,6 +36,31 @@ create index if not exists applications_created_at_idx
 alter table public.staff_profiles enable row level security;
 alter table public.applications enable row level security;
 
+-- SECURITY DEFINER helpers avoid recursive RLS checks on staff_profiles.
+create or replace function public.pli_rpli_is_active_staff()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.staff_profiles
+    where user_id = auth.uid() and status = 'active'
+  );
+$;
+
+create or replace function public.pli_rpli_is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.staff_profiles
+    where user_id = auth.uid()
+      and role in ('primary_admin','admin')
+      and status = 'active'
+  );
+$;
+
 -- Active staff may read their own profile. Admins may read all staff profiles.
 drop policy if exists "staff read own profile" on public.staff_profiles;
 create policy "staff read own profile"
@@ -45,14 +70,7 @@ using (user_id = auth.uid());
 drop policy if exists "admins read staff profiles" on public.staff_profiles;
 create policy "admins read staff profiles"
 on public.staff_profiles for select to authenticated
-using (
-  exists (
-    select 1 from public.staff_profiles me
-    where me.user_id = auth.uid()
-      and me.role in ('primary_admin','admin')
-      and me.status = 'active'
-  )
-);
+using (public.pli_rpli_is_admin());
 
 -- Agents can read only their own applications. Active admins can read all.
 drop policy if exists "agents read own applications" on public.applications;
@@ -60,23 +78,13 @@ create policy "agents read own applications"
 on public.applications for select to authenticated
 using (
   agent_user_id = auth.uid()
-  and exists (
-    select 1 from public.staff_profiles me
-    where me.user_id = auth.uid() and me.status = 'active'
-  )
+  and public.pli_rpli_is_active_staff()
 );
 
 drop policy if exists "admins read all applications" on public.applications;
 create policy "admins read all applications"
 on public.applications for select to authenticated
-using (
-  exists (
-    select 1 from public.staff_profiles me
-    where me.user_id = auth.uid()
-      and me.role in ('primary_admin','admin')
-      and me.status = 'active'
-  )
-);
+using (public.pli_rpli_is_admin());
 
 -- Deliberately no client INSERT/UPDATE/DELETE policies on applications,
 -- and no client INSERT/UPDATE policy on staff_profiles.
@@ -104,10 +112,7 @@ on storage.objects for select to authenticated
 using (
   bucket_id = 'pli-rpli-private'
   and (storage.foldername(name))[1] = auth.uid()::text
-  and exists (
-    select 1 from public.staff_profiles me
-    where me.user_id = auth.uid() and me.status = 'active'
-  )
+  and public.pli_rpli_is_active_staff()
 );
 
 -- Active admins may view all files in this private bucket.
@@ -116,12 +121,7 @@ create policy "admins read all private files"
 on storage.objects for select to authenticated
 using (
   bucket_id = 'pli-rpli-private'
-  and exists (
-    select 1 from public.staff_profiles me
-    where me.user_id = auth.uid()
-      and me.role in ('primary_admin','admin')
-      and me.status = 'active'
-  )
+  and public.pli_rpli_is_admin()
 );
 
 -- Upload/delete policies are intentionally omitted until the secure upload
