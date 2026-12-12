@@ -1,32 +1,32 @@
 # PLI Agent Desk
 
-A first-stage, browser-only prototype for a PLI/RPLI agent-assisted application preparation workspace.
+A staged PLI/RPLI proposal-preparation portal for customers, agents and administrators.
 
-## Current prototype
-- PLI / RPLI selector
-- Policy category selector
-- Common intake demonstration
-- Children Policy fields based on the uploaded four-page Department of Posts sample
-- Local photo/signature image preview
-- Demo completion message (no data is saved or transmitted)
-- Agent dashboard layout preview
+## Current website
+- Customer-facing PLI/RPLI demonstration form at the home page.
+- Staff login at `/login.html` using Supabase Auth email/password.
+- Staff dashboard at `/dashboard.html`, with role-aware read access to staff profiles and applications.
+- Roles: `primary_admin`, `admin`, and `agent`; application visibility is controlled by database Row Level Security.
+- Database foundation: `supabase/schema.sql`.
+- Browser configuration: `supabase-config.js` (publishable key only).
 
-## Important limitations
-This is **not production-ready** and is not an official India Post portal. The sample supplied so far is a Children Policy proposal form only. Other policy categories need their current official proposal forms and verified field requirements before exact form mapping or PDF generation can be implemented.
+## Required setup before testing login
+1. Open `supabase-config.js` in this repository.
+2. Replace `PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE` with the project's publishable key. Do not use a service-role or secret key.
+3. In Supabase → Authentication → URL Configuration, set the Site URL to `https://upira15.github.io/pli-agent-portal/` and add these Redirect URLs:
+   - `https://upira15.github.io/pli-agent-portal/`
+   - `https://upira15.github.io/pli-agent-portal/login.html`
+   - `https://upira15.github.io/pli-agent-portal/dashboard.html`
+4. Ensure Email/Password sign-in is enabled in Supabase Authentication.
 
-Do not enter real customer data or upload real identity documents, photographs, signatures, or medical information in this prototype. There is no authentication, database, private file storage, access control, or secure backend yet.
+## Current limitations
+The customer form is still a preview and does not save or submit customer data. The staff dashboard is read-only. Agent registration, approval, additional-admin appointment, customer application submission, private uploads, official PDF generation, and workflow status updates require protected server-side functions and are not enabled yet.
+
+Do not enter real customer information or upload real identity documents, photos, signatures, or medical information until secure submission and storage workflows are completed. Never put a Supabase service-role/secret key in this public repository. The browser publishable key is intended for public clients and relies on correctly configured Row Level Security.
+
+This is an independent proposal-preparation portal, not an official India Post website.
 
 ## GitHub Pages
-Repository Settings → Pages → Build and deployment → Deploy from a branch → Branch: `main` → Folder: `/ (root)` → Save.
+Repository Settings → Pages → Build and deployment → Deploy from a branch → Branch: `main` → Folder: `/ (root)`.
 
-The site should then be available at:
-`https://upira15.github.io/pli-agent-portal/`
-
-## Planned production stages
-1. Confirm official current forms and product-specific eligibility.
-2. Implement secure agent authentication and agent-scoped access.
-3. Add a backend database with row-level security and private document storage.
-4. Map each verified proposal form and generate accurate PDFs.
-5. Add review, status tracking, audit history, and agent workflows.
-
-Never place database service-role keys, passwords, or customer documents in this public repository.
+Website: https://upira15.github.io/pli-agent-portal/
