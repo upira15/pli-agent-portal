@@ -41,25 +41,25 @@ create or replace function public.pli_rpli_is_active_staff()
 returns boolean
 language sql stable security definer
 set search_path = public
-as $
+as $func$
   select exists (
     select 1 from public.staff_profiles
     where user_id = auth.uid() and status = 'active'
   );
-$;
+$func$;
 
 create or replace function public.pli_rpli_is_admin()
 returns boolean
 language sql stable security definer
 set search_path = public
-as $
+as $func$
   select exists (
     select 1 from public.staff_profiles
     where user_id = auth.uid()
       and role in ('primary_admin','admin')
       and status = 'active'
   );
-$;
+$func$;
 
 -- Active staff may read their own profile. Admins may read all staff profiles.
 drop policy if exists "staff read own profile" on public.staff_profiles;
