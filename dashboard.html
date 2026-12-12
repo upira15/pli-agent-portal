@@ -5,6 +5,52 @@
 </style></head><body><header><strong>POSTAL INSURANCE · STAFF DESK</strong><button class="logout" id="logoutBtn">Sign out</button></header><main>
 <section class="welcome"><h1 id="greeting">Staff dashboard</h1><p>Manage your assigned PLI/RPLI proposal workflow.</p><div class="meta"><span class="pill" id="rolePill">Checking role…</span><span class="pill" id="statusPill">Checking status…</span><span class="pill" id="codePill">Staff code</span></div></section>
 <div id="notice" class="notice">Loading your secure staff profile…</div>
+<section class="panel" id="newApplicationPanel">
+<h2>New customer application</h2><p class="muted">Enter customer details on their behalf while signed in. The server assigns the application to your agent account, or to the active agent selected by an administrator.</p>
+<form id="applicationForm">
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px">
+<label>Insurance type<select id="appType" required style="display:block;width:100%;padding:10px;margin-top:5px"><option value="PLI">PLI</option><option value="RPLI">RPLI</option></select></label>
+<label>Scheme<select id="appScheme" required style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
+<label id="assignAgentWrap" class="hidden">Assign to active agent<select id="assignAgent" style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
+<label>Proposer full name *<input id="appName" required maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Date of birth *<input id="appDob" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Gender<select id="appGender" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+<label>Marital status<select id="appMarital" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Married</option><option>Unmarried</option><option>Others</option></select></label>
+<label>Mobile number *<input id="appMobile" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Email<input id="appEmail" type="email" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Father's / Mother's name<input id="appParent" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Spouse name<input id="appSpouse" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Age proof type<input id="appAgeProof" maxlength="100" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Correspondence address *<textarea id="appAddress" required maxlength="1000" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label>
+<label>Village / Locality<input id="appVillage" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Post Office<input id="appPostOffice" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Taluka / District<input id="appDistrict" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>State<input id="appState" maxlength="100" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>PIN code<input id="appPin" inputmode="numeric" maxlength="6" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Occupation<input id="appOccupation" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Monthly income (₹)<input id="appIncome" type="number" min="0" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Existing PLI/RPLI policy?<select id="appExisting" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Not recorded</option><option>Yes</option><option>No</option></select></label>
+<label>Sum assured (₹)<input id="appSum" type="number" min="1" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Policy term (years)<input id="appTerm" type="number" min="1" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Age at maturity / premium ceasing age<input id="appMaturityAge" type="number" min="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Premium amount (₹)<input id="appPremium" type="number" min="0" step="0.01" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Premium frequency<select id="appFrequency" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Half Yearly</option><option>Yearly</option></select></label>
+<label>Initial premium payment mode<select id="appInitialMode" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Cash</option><option>Cheque</option><option>Credit Card</option><option>Debit Card</option><option>Online</option><option>Salary</option></select></label>
+<label>Subsequent premium payment mode<select id="appNextMode" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Cash</option><option>Cheque</option><option>Credit Card</option><option>Debit Card</option><option>Online</option></select></label>
+</div>
+<h3 style="margin:22px 0 8px">Nominees (up to three)</h3><p class="muted">If a nominee is under 18, appointee details are required. For multiple nominees, shares must total 100%.</p>
+<div id="nomineeFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 1</legend><label>Name<input id="nom1Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom1Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom1Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom1Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom1Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset><fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 2</legend><label>Name<input id="nom2Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom2Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom2Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom2Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom2Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset><fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 3</legend><label>Name<input id="nom3Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom3Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom3Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom3Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom3Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset>
+</div>
+<h3 style="margin:22px 0 8px">Appointee (if any nominee is a minor)</h3>
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+<label>Appointee full name<input id="appointeeName" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Relationship<input id="appointeeRelation" maxlength="80" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Date of birth<input id="appointeeDob" type="date" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+</div>
+<p class="notice">This initial secure entry form records proposal details only. Health declarations, photographs, signatures, official-use and medical-examiner fields, and MWPA trustee/beneficiary attachments are not completed automatically. Do not invent answers or signatures. Verify every field against the official scheme-specific form before printing.</p>
+<button type="submit" style="background:var(--green);color:#fff;margin-top:14px">Save application securely</button><div id="appFormMessage" role="status" class="muted" style="margin-top:10px"></div>
+</form></section>
 <section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
 <section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Protected staff controls. Only the Primary Admin can appoint additional Admins.</p>
 <form id="inviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0">
@@ -33,6 +79,26 @@ else{
   if(p.status!=='active')fatal('Your staff account is '+p.status+'. An active administrator must approve it.');
   else{
    $('notice').textContent='Signed in successfully. Your access is controlled by your approved staff role.';
+   const schemeMap={PLI:[['WLA','Whole Life Assurance'],['CWA','Convertible Whole Life Assurance'],['EA','Endowment Assurance'],['AEA','Anticipated Endowment Assurance'],['YS','Yugal Suraksha']],RPLI:[['WLA','Whole Life Assurance'],['CWLA','Convertible Whole Life Assurance'],['EA','Endowment Assurance'],['AEA','Anticipated Endowment Assurance'],['GY','Gram Suraksha']]};
+   function refreshSchemes(){const type=$('appType').value;$('appScheme').innerHTML=schemeMap[type].map(x=>'<option value="'+x[0]+'">'+x[0]+' — '+x[1]+'</option>').join('');}
+   refreshSchemes();$('appType').addEventListener('change',refreshSchemes);
+   if(p.role==='agent'){$('assignAgentWrap').classList.add('hidden');}
+   else{
+     $('assignAgentWrap').classList.remove('hidden');
+     const {data:agents,error:agentErr}=await supabase.from('staff_profiles').select('agent_code,full_name').eq('role','agent').eq('status','active').order('full_name');
+     if(agentErr)$('appFormMessage').textContent='Could not load active agents: '+agentErr.message;
+     $('assignAgent').innerHTML=(agents||[]).filter(a=>a.agent_code).map(a=>'<option value="'+esc(a.agent_code)+'">'+esc(a.full_name)+' — '+esc(a.agent_code)+'</option>').join('');
+   }
+   $('applicationForm').addEventListener('submit',async ev=>{
+     ev.preventDefault();const btn=$('applicationForm').querySelector('button[type=submit');btn.disabled=true;$('appFormMessage').textContent='Saving securely…';
+     const nominees=[];for(let n=1;n<=3;n++){const name=$('nom'+n+'Name').value.trim();if(name)nominees.push({name,relationship:$('nom'+n+'Relation').value.trim(),date_of_birth:$('nom'+n+'Dob').value||null,share_percent:Number($('nom'+n+'Share').value||0),mobile:$('nom'+n+'Mobile').value.trim()});}
+     const proposal={proposer:{full_name:$('appName').value.trim(),date_of_birth:$('appDob').value,mobile:$('appMobile').value.trim(),gender:$('appGender').value,marital_status:$('appMarital').value,father_or_mother_name:$('appParent').value.trim(),spouse_name:$('appSpouse').value.trim(),age_proof:$('appAgeProof').value.trim(),email:$('appEmail').value.trim(),address:$('appAddress').value.trim(),village:$('appVillage').value.trim(),post_office:$('appPostOffice').value.trim(),district:$('appDistrict').value.trim(),state:$('appState').value.trim(),pin:$('appPin').value.trim(),occupation:$('appOccupation').value.trim(),monthly_income:$('appIncome').value?Number($('appIncome').value):null,existing_policy:$('appExisting').value},coverage:{sum_assured:$('appSum').value?Number($('appSum').value):null,policy_term_years:$('appTerm').value?Number($('appTerm').value):null,maturity_age:$('appMaturityAge').value?Number($('appMaturityAge').value):null,premium:$('appPremium').value?Number($('appPremium').value):null,premium_frequency:$('appFrequency').value,initial_payment_mode:$('appInitialMode').value,subsequent_payment_mode:$('appNextMode').value},nominees,appointee:{full_name:$('appointeeName').value.trim(),relationship:$('appointeeRelation').value.trim(),date_of_birth:$('appointeeDob').value||null}};
+     const payload={insurance_type:$('appType').value,scheme:$('appScheme').value,proposal_data:proposal};if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
+     const {data,error}=await supabase.functions.invoke('create-application',{body:payload});
+     if(error||data?.error){$('appFormMessage').textContent=data?.error||error.message;btn.disabled=false;return;}
+     $('appFormMessage').textContent='Saved successfully. Application number: '+data.application.application_number+'. Refreshing list…';$('applicationForm').reset();refreshSchemes();btn.disabled=false;location.reload();
+   });
+
    $('applicationScope').textContent=p.role==='agent'?'Only applications assigned to your agent account are shown.':'All applications visible to your administrator role are shown.';
    const {data:apps,error:ae}=await supabase.from('applications').select('id,application_number,insurance_type,status,created_at').order('created_at',{ascending:false}).limit(100);
    if(ae)$('applications').innerHTML='<div class="error">Could not load applications: '+esc(ae.message)+'</div>';
