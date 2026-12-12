@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c35"><title>Staff Dashboard | PLI Agent Desk</title>
+<style>
+:root{--green:#123c35;--green2:#236b59;--ink:#1c302b;--muted:#657873;--paper:#f4f7f4;--line:#dce7e1;--red:#a23b35}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,Arial,sans-serif}header{background:var(--green);color:#fff;padding:14px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}.logout{background:#fff;color:var(--green)}main{max-width:1100px;margin:25px auto;padding:0 16px}.welcome{background:linear-gradient(115deg,var(--green),var(--green2));color:#fff;padding:24px;border-radius:17px}.welcome h1{margin:0 0 5px;font-size:26px}.welcome p{margin:0;color:#d9e8e1}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.pill{background:#ffffff20;border:1px solid #ffffff40;border-radius:99px;padding:5px 10px;font-size:12px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin-top:18px}.panel h2{margin:0 0 4px;font-size:19px}.muted{color:var(--muted);font-size:13px}.notice{padding:12px 14px;border-radius:10px;background:#fff6df;border:1px solid #ecd9a9;color:#6e511d;margin-top:16px}.error{background:#fff0ef;border:1px solid #efcfcc;color:var(--red);padding:12px;border-radius:10px;margin-top:15px}.tablewrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.empty{padding:20px;text-align:center;color:var(--muted);background:#f7faf8;border-radius:10px;margin-top:12px}.hidden{display:none}footer{text-align:center;color:#778781;font-size:11px;padding:25px}
+</style></head><body><header><strong>POSTAL INSURANCE · STAFF DESK</strong><button class="logout" id="logoutBtn">Sign out</button></header><main>
+<section class="welcome"><h1 id="greeting">Staff dashboard</h1><p>Manage your assigned PLI/RPLI proposal workflow.</p><div class="meta"><span class="pill" id="rolePill">Checking role…</span><span class="pill" id="statusPill">Checking status…</span><span class="pill" id="codePill">Staff code</span></div></section>
+<div id="notice" class="notice">Loading your secure staff profile…</div>
+<section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
+<section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Visible to active administrators. Approval and role changes will be added through a protected server-side admin function.</p><div id="staffList"><div class="empty">Loading staff…</div></div></section>
+<div class="notice">Read-only stage: customer submissions, uploads, PDF creation, agent approval and additional-admin appointment are not enabled yet. Do not accept real customer data until those protected workflows are completed.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fatal(msg){$('notice').className='error';$('notice').textContent=msg;}
+$('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('./login.html');});
+const {data:{session}}=await supabase.auth.getSession();
+if(!session){location.replace('./login.html');}
+else{
+ const {data:p,error:pe}=await supabase.from('staff_profiles').select('user_id,full_name,agent_code,role,status').eq('user_id',session.user.id).maybeSingle();
+ if(pe)fatal('Could not read your staff profile: '+pe.message);
+ else if(!p)fatal('Your login exists, but no staff profile is registered. Contact the Primary Admin.');
+ else{
+  $('greeting').textContent='Welcome, '+p.full_name;$('rolePill').textContent=p.role.replace('_',' ').toUpperCase();$('statusPill').textContent=p.status.toUpperCase();$('codePill').textContent=p.agent_code||'Primary staff account';
+  if(p.status!=='active')fatal('Your staff account is '+p.status+'. An active administrator must approve it.');
+  else{
+   $('notice').textContent='Signed in successfully. Your access is controlled by your approved staff role.';
+   $('applicationScope').textContent=p.role==='agent'?'Only applications assigned to your agent account are shown.':'All applications visible to your administrator role are shown.';
+   const {data:apps,error:ae}=await supabase.from('applications').select('id,application_number,insurance_type,status,created_at').order('created_at',{ascending:false}).limit(100);
+   if(ae)$('applications').innerHTML='<div class="error">Could not load applications: '+esc(ae.message)+'</div>';
+   else if(!apps?.length)$('applications').innerHTML='<div class="empty">No applications have been submitted yet.</div>';
+   else{$('applications').innerHTML='<div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Type</th><th>Status</th><th>Received</th></tr></thead><tbody>'+apps.map(a=>'<tr><td>'+esc(a.application_number||a.id)+'</td><td>'+esc(a.insurance_type)+'</td><td>'+esc(a.status)+'</td><td>'+esc(new Date(a.created_at).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>';}
+   if(p.role==='primary_admin'||p.role==='admin'){
+    $('staffPanel').classList.remove('hidden');
+    const {data:staff,error:se}=await supabase.from('staff_profiles').select('full_name,agent_code,role,status,created_at').order('created_at',{ascending:false}).limit(200);
+    if(se)$('staffList').innerHTML='<div class="error">Could not load staff: '+esc(se.message)+'</div>';
+    else if(!staff?.length)$('staffList').innerHTML='<div class="empty">No staff profiles found.</div>';
+    else $('staffList').innerHTML='<div class="tablewrap"><table><thead><tr><th>Name</th><th>Agent code</th><th>Role</th><th>Status</th></tr></thead><tbody>'+staff.map(s=>'<tr><td>'+esc(s.full_name)+'</td><td>'+esc(s.agent_code||'—')+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.status)+'</td></tr>').join('')+'</tbody></table></div>';
+   }
+  }
+ }
+}
+</script></body></html>
