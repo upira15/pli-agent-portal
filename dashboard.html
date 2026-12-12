@@ -6,7 +6,14 @@
 <section class="welcome"><h1 id="greeting">Staff dashboard</h1><p>Manage your assigned PLI/RPLI proposal workflow.</p><div class="meta"><span class="pill" id="rolePill">Checking role…</span><span class="pill" id="statusPill">Checking status…</span><span class="pill" id="codePill">Staff code</span></div></section>
 <div id="notice" class="notice">Loading your secure staff profile…</div>
 <section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
-<section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Visible to active administrators. Approval and role changes will be added through a protected server-side admin function.</p><div id="staffList"><div class="empty">Loading staff…</div></div></section>
+<section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Protected staff controls. Only the Primary Admin can appoint additional Admins.</p>
+<form id="inviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0">
+<input id="inviteName" required maxlength="120" placeholder="Staff full name" aria-label="Staff full name" style="padding:10px;border:1px solid var(--line);border-radius:8px">
+<input id="inviteEmail" required type="email" placeholder="Email address" aria-label="Email address" style="padding:10px;border:1px solid var(--line);border-radius:8px">
+<select id="inviteRole" style="padding:10px;border:1px solid var(--line);border-radius:8px"><option value="agent">Agent</option><option value="admin" id="adminRoleOption">Additional Admin</option></select>
+<input id="inviteCode" maxlength="20" placeholder="Agent code (agents only)" aria-label="Agent code" style="padding:10px;border:1px solid var(--line);border-radius:8px">
+<button type="submit" style="background:var(--green);color:#fff">Invite staff</button></form>
+<div id="staffActionMessage" class="muted" role="status"></div><div id="staffList"><div class="empty">Loading staff…</div></div></section>
 <div class="notice">Read-only stage: customer submissions, uploads, PDF creation, agent approval and additional-admin appointment are not enabled yet. Do not accept real customer data until those protected workflows are completed.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -33,10 +40,20 @@ else{
    else{$('applications').innerHTML='<div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Type</th><th>Status</th><th>Received</th></tr></thead><tbody>'+apps.map(a=>'<tr><td>'+esc(a.application_number||a.id)+'</td><td>'+esc(a.insurance_type)+'</td><td>'+esc(a.status)+'</td><td>'+esc(new Date(a.created_at).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>';}
    if(p.role==='primary_admin'||p.role==='admin'){
     $('staffPanel').classList.remove('hidden');
-    const {data:staff,error:se}=await supabase.from('staff_profiles').select('full_name,agent_code,role,status,created_at').order('created_at',{ascending:false}).limit(200);
+    async function loadStaff(){
+    const {data:staff,error:se}=await supabase.from('staff_profiles').select('user_id,full_name,agent_code,role,status,created_at').order('created_at',{ascending:false}).limit(200);
     if(se)$('staffList').innerHTML='<div class="error">Could not load staff: '+esc(se.message)+'</div>';
     else if(!staff?.length)$('staffList').innerHTML='<div class="empty">No staff profiles found.</div>';
-    else $('staffList').innerHTML='<div class="tablewrap"><table><thead><tr><th>Name</th><th>Agent code</th><th>Role</th><th>Status</th></tr></thead><tbody>'+staff.map(s=>'<tr><td>'+esc(s.full_name)+'</td><td>'+esc(s.agent_code||'—')+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.status)+'</td></tr>').join('')+'</tbody></table></div>';
+    else $('staffList').innerHTML='<div class="tablewrap"><table><thead><tr><th>Name</th><th>Agent code</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>'+staff.map(s=>'<tr><td>'+esc(s.full_name)+'</td><td>'+esc(s.agent_code||'—')+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.status)+'</td><td>'+(s.role==='primary_admin'?'Protected':(s.status==='active'?'<button data-user="'+esc(s.user_id)+'" data-status="disabled">Disable</button>':'<button data-user="'+esc(s.user_id)+'" data-status="active">Approve / Enable</button>'))+'</td></tr>').join('')+'</tbody></table></div>';
+    $('staffList').querySelectorAll('button[data-user]').forEach(btn=>btn.addEventListener('click',async()=>{
+      btn.disabled=true;$('staffActionMessage').textContent='Updating staff access…';
+      const {data,error}=await supabase.functions.invoke('manage-staff',{body:{action:'set_staff_status',user_id:btn.dataset.user,status:btn.dataset.status}});
+      if(error||data?.error)$('staffActionMessage').textContent=data?.error||error.message;
+      else $('staffActionMessage').textContent='Staff status updated.';
+      await loadStaff();
+    }));
+  }
+  await loadStaff();
    }
   }
  }
