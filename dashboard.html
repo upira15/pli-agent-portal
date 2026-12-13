@@ -148,7 +148,7 @@ else{
    const mwpaFields=
     yesNo('MWPA policy route selected?','mwpa.enabled',true)+
     '<div id="mwpaDetails" style="grid-column:1/-1"><h4>MWPA beneficiaries (ordinary nomination is not used)</h4>'+
-    [0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Beneficiary '+(i+1)+'</legend>'+field('Name','mwpa.beneficiaries.'+i+'.name')+field('Date of birth','mwpa.beneficiaries.'+i+'.date_of_birth','date')+field('Relationship','mwpa.beneficiaries.'+i+'.relationship')+field('Share %','mwpa.beneficiaries.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+'</fieldset>').join('')+'</div>';
+    [0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Beneficiary '+(i+1)+'</legend>'+field('Name','mwpa.beneficiaries.'+i+'.name')+field('Date of birth','mwpa.beneficiaries.'+i+'.date_of_birth','date')+field('Relationship','mwpa.beneficiaries.'+i+'.relationship')+area('Address','mwpa.beneficiaries.'+i+'.address')+field('Share %','mwpa.beneficiaries.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+'</fieldset>').join('')+'</div>';
    const pliMwpaTrusteeFields='<div id="pliMwpaTrusteeFields" style="grid-column:1/-1"><h4>PLI MWPA trustee details</h4>'+
     select('Trustee type','mwpa.trustee.type',['Individual','Corporation'])+field('Trust name','mwpa.trustee.trust_name')+field('Trustee name (individual trust)','mwpa.trustee.name')+field('Trustee relationship','mwpa.trustee.relationship')+area('Trustee communication address','mwpa.trustee.address')+field('Trustee phone','mwpa.trustee.phone')+field('Trustee email','mwpa.trustee.email','email')+'</div>';
    const pliEmployment=
@@ -205,6 +205,7 @@ else{
     questionFields(pliHealth,'health.answers.proposer',true,'spouseHealthFields')+
     yesNo('Any family member (father, mother, brother, sister) suffered hereditary or infectious disease?','health.family_history.has_history',true)+
     area('Family disease details if Yes','health.family_history.details')+
+    yesNo('Any medical leave on health grounds or hospitalisation during the last 3 years?','health.hospitalisation.has_hospitalised',true)+
     hospitalRows+
     yesNo('Any physical deformity or congenital birth defect?','health.physical_deformity.has_deformity',true)+
     area('Deformity type and details','health.physical_deformity.details')+
@@ -268,12 +269,12 @@ else{
     setGroup('pliHealth',kind==='PLI');setGroup('rpliHealth',kind==='RPLI');
     setGroup('pliPoliciesSection',kind==='PLI');setGroup('rpliPoliciesSection',kind==='RPLI');
     setGroup('pliAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
-    setGroup('pliFemaleAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000 && ($form.elements.namedItem('proposer.gender')?.value==='Female' || (scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female')));
+    setGroup('pliFemaleAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000 && $form.elements.namedItem('proposer.gender')?.value==='Female');
     setGroup('pliHabitsSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliSuitabilitySection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('ysFields',kind==='PLI' && scheme==='YS');
     setGroup('ysFemaleFields',kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
-    setGroup('spouseHealthFields',kind==='PLI' && scheme==='YS');setGroup('spouseAdditionalHealthFields',kind==='PLI' && scheme==='YS');
+    setGroup('spouseHealthFields',kind==='PLI' && scheme==='YS');setGroup('spouseAdditionalHealthFields',kind==='PLI' && scheme==='YS' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliYsHealth',kind==='PLI');
     const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female' || (kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
     setGroup('femaleFields',$form.elements.namedItem('proposer.gender')?.value==='Female');
@@ -289,6 +290,7 @@ else{
    }
    $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='yugal_spouse.gender'||e.target.name==='coverage.sum_assured'||e.target.name==='coverage.aggregate_sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
    $('appType').addEventListener('change',()=>{refreshSchemes();refreshConditional();});
+   $('proposalDate').max=new Date().toISOString().slice(0,10);$('declarationDate').max=new Date().toISOString().slice(0,10);
    $('appScheme').addEventListener('change',refreshConditional);
    $form.elements.namedItem('proposal_date').value=new Date().toISOString().slice(0,10);
    $form.elements.namedItem('declaration_date').value=new Date().toISOString().slice(0,10);
@@ -351,6 +353,10 @@ else{
      proposal.template_id=$('appType').value==='PLI'?'PLI_A_2026_12_12':'RPLI_2026_12_12';
      proposal.proposal_date=$('proposalDate').value;
      proposal.declaration_date=$('declarationDate').value;
+     const dobDate=new Date(proposer.date_of_birth+'T00:00:00'),asOfDate=new Date(proposal.proposal_date+'T00:00:00');
+     let ageAtEntry=asOfDate.getFullYear()-dobDate.getFullYear();
+     if(asOfDate.getMonth()<dobDate.getMonth() || (asOfDate.getMonth()===dobDate.getMonth() && asOfDate.getDate()<dobDate.getDate()))ageAtEntry--;
+     proposal.proposer.age_at_entry=ageAtEntry;
      proposal.agent_reference={prepared_by:p.full_name||'',prepared_by_role:p.role||'',assigned_agent_code:p.role==='agent'?(p.agent_code||''):$('assignAgent').value};
      const payload={insurance_type:$('appType').value,scheme:$('appScheme').value,proposal_data:proposal};
      if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
