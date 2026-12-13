@@ -208,6 +208,7 @@ else{
     select('Product basis','suitability.product_basis',['Based on need','Based on demand','Agent recommendation']);
    const healthCommon=
     yesNo('Are you in sound health at present?','health.sound_health',true)+
+    '<div id="spouseSoundHealth" style="grid-column:1/-1">'+yesNo('Is the spouse in sound health at present? (Yugal Suraksha only)','health.spouse_sound_health',true)+'</div>'+
     questionFields(pliHealth,'health.answers.proposer',true,'spouseHealthFields')+
     yesNo('Any family member (father, mother, brother, sister) suffered hereditary or infectious disease?','health.family_history.has_history',true)+
     area('Family disease details if Yes','health.family_history.details')+
@@ -295,6 +296,7 @@ else{
     setGroup('ysFields',kind==='PLI' && scheme==='YS');
     setGroup('ysFemaleFields',kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
     setGroup('pliSpouseDeclarations',kind==='PLI' && scheme==='YS');
+    setGroup('spouseSoundHealth',kind==='PLI' && scheme==='YS');
     setGroup('spouseHealthFields',kind==='PLI' && scheme==='YS');setGroup('spouseAdditionalHealthFields',kind==='PLI' && scheme==='YS' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliYsHealth',kind==='PLI');
     const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female' || (kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
