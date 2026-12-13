@@ -314,7 +314,7 @@ else{
        parts.forEach((part,i)=>{
          const last=i===parts.length-1,next=parts[i+1];
          if(last){cur[part]=value;return;}
-         if(cur[part]===undefined)cur[part]=/^\d+$/.test(next)?[]:{};
+         if(cur[part]===undefined)cur[part]=/^(0|[1-9]\d*)$/.test(next)?[]:{};
          cur=cur[part];
        });
      };
