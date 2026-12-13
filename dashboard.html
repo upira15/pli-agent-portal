@@ -103,6 +103,12 @@ else{
     field('Expected month of delivery','female_details.expected_delivery_month')+
     field('Date of last delivery','female_details.last_delivery_date','date')+
     area('Abortion / miscarriage / caesarean details (where applicable)','female_details.pregnancy_history');
+   const yugalFemaleDetails=
+    field('Number of children','yugal_spouse.female_details.children_count','number',false,'min="0"')+
+    yesNo('Is the spouse pregnant now?','yugal_spouse.female_details.pregnant',false)+
+    field('Expected month of delivery','yugal_spouse.female_details.expected_delivery_month')+
+    field('Date of last delivery','yugal_spouse.female_details.last_delivery_date','date')+
+    area('Abortion / miscarriage / caesarean details','yugal_spouse.female_details.pregnancy_history');
    const addressDetails=
     '<div style="grid-column:1/-1"><h4>Communication address</h4></div>'+
     field('Village / locality','proposer.communication_address.village')+
@@ -161,6 +167,7 @@ else{
     field('Spouse age proof number','yugal_spouse.age_proof_detail')+
     field('Spouse Aadhaar (optional)','yugal_spouse.aadhaar','text',false,'maxlength="12"')+
     field('Spouse nationality','yugal_spouse.nationality');
+   const yugalFemaleDetailsBlock='<div id="ysFemaleFields" style="grid-column:1/-1"><h4>Female spouse details (only if applicable)</h4><div class="grid">'+yugalFemaleDetails+'</div></div>'; 
    const pliMoreHealth=
     questionFields([
      'Any tests/investigations advised, pending or undergone; hospitalised for check-up, observation, treatment or surgery',
@@ -210,6 +217,9 @@ else{
     yesNo('Any physical deformity or congenital birth defect?','health.physical_deformity.has_deformity',true)+
     area('Deformity details if Yes','health.physical_deformity.details');
    const declarations=
+    field('Proponent declaration name','declarations.proponent_declaration_name')+
+    field('Son / wife / daughter of','declarations.proponent_parent_name')+
+    field('Age at declaration','declarations.proponent_age','number',false,'min="1"')+
     yesNo('Proposer confirms that the form has been read/explained and all answers are true to their knowledge','declarations.proposer_confirmed',true)+
     yesNo('Surrender rules and relevant product terms have been explained','declarations.surrender_terms_explained',true)+
     yesNo('Hypertension / diabetes declaration completed by proposer','declarations.hypertension_diabetes_declaration_completed',true)+
@@ -228,7 +238,7 @@ else{
     field('Language used to explain the form','declarations.illiterate_declarant.language')+
     area('Declarant address','declarations.illiterate_declarant.address');
    const pliOnly=section('PLI-specific details — employment and Yugal Suraksha',
-    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>'+pliMwpaTrusteeFields,'id="pliSection"');
+    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div>'+yugalFemaleDetailsBlock+'</div>'+pliMwpaTrusteeFields,'id="pliSection"');
    const rpliOnly=section('RPLI-specific details — agent and group reference',
     field('Agent / advisor name','rpli.agent_name')+field('Group leader name','rpli.group_leader_name')+
     field('Group leader code','rpli.group_leader_code'),'id="rpliSection"');
@@ -262,10 +272,11 @@ else{
     setGroup('pliHabitsSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliSuitabilitySection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('ysFields',kind==='PLI' && scheme==='YS');
+    setGroup('ysFemaleFields',kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
     setGroup('spouseHealthFields',kind==='PLI' && scheme==='YS');setGroup('spouseAdditionalHealthFields',kind==='PLI' && scheme==='YS');
     setGroup('pliYsHealth',kind==='PLI');
     const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female' || (kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
-    setGroup('femaleFields',isFemale);
+    setGroup('femaleFields',$form.elements.namedItem('proposer.gender')?.value==='Female');
     const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
     setGroup('ordinaryNominees',!mwpa);setGroup('appointeeFields',!mwpa);
     setGroup('mwpaDetails',mwpa);
