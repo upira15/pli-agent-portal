@@ -324,7 +324,11 @@ else{
        if(el && el.type==='number')value=raw===''?null:Number(raw);
        setPath(proposal,key,value);
      }
-     proposal.nominees=(proposal.nominees||[]).filter(n=>n && n.name && n.name.trim());
+     const nonEmptyRows=rows=>(rows||[]).filter(row=>row&&Object.values(row).some(v=>v!==null&&String(v).trim()!==''));
+     proposal.nominees=nonEmptyRows(proposal.nominees).filter(n=>n.name&&n.name.trim());
+     proposal.existing_pli_rpli_policies=nonEmptyRows(proposal.existing_pli_rpli_policies);
+     proposal.other_insurer_policies=nonEmptyRows(proposal.other_insurer_policies);
+     if(proposal.health)proposal.health.hospitalisations=nonEmptyRows(proposal.health.hospitalisations);
      const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
      if(same)proposal.proposer.permanent_address={...(proposal.proposer.communication_address||{})};
      const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
@@ -335,20 +339,27 @@ else{
      if(!proposer.full_name || proposer.full_name.trim().length<2){$('appFormMessage').textContent='Enter the proposer full name.';btn.disabled=false;return;}
      if(!/^\d{10}$/.test(proposer.mobile||'')){$('appFormMessage').textContent='Enter a valid 10-digit mobile number.';btn.disabled=false;return;}
      if(!proposer.date_of_birth || new Date(proposer.date_of_birth+'T00:00:00')>=new Date(new Date().toDateString())){$('appFormMessage').textContent='Enter a valid date of birth in the past.';btn.disabled=false;return;}
+     if(!mwpa && proposal.nominees.some(n=>!n.relationship || !n.date_of_birth || !(Number(n.share_percent)>0 && Number(n.share_percent)<=100))){
+       $('appFormMessage').textContent='Each nominee needs a relationship, date of birth and a valid share percentage.';btn.disabled=false;return;
+     }
      if(!mwpa && proposal.nominees.length>1){
        const total=Math.round(proposal.nominees.reduce((sum,n)=>sum+Number(n.share_percent||0),0)*100);
        if(total!==10000){$('appFormMessage').textContent='Nominee shares must total exactly 100%. Current total: '+(total/100)+'%.';btn.disabled=false;return;}
      }
      if(mwpa){
-       const beneficiaries=(proposal.mwpa?.beneficiaries||[]).filter(x=>x&&x.name&&x.name.trim());
+       proposal.mwpa.beneficiaries=nonEmptyRows(proposal.mwpa?.beneficiaries).filter(x=>x.name&&x.name.trim());
+       const beneficiaries=proposal.mwpa.beneficiaries;
+       if(beneficiaries.some(x=>!x.date_of_birth || !x.relationship)){ $('appFormMessage').textContent='Each MWPA beneficiary needs a date of birth and relationship.';btn.disabled=false;return; }
+       if(beneficiaries.length>1 && Math.round(beneficiaries.reduce((s,x)=>s+Number(x.share_percent||0),0)*100)!==10000){$('appFormMessage').textContent='MWPA beneficiary shares must total 100%.';btn.disabled=false;return;}
        if(!beneficiaries.length){$('appFormMessage').textContent='MWPA requires at least one beneficiary entry.';btn.disabled=false;return;}
        const trustee=proposal.mwpa?.trustee||{};
        if($('appType').value==='PLI' && (!trustee.type || (trustee.type==='Individual' && !trustee.name) || (trustee.type==='Corporation' && !trustee.trust_name))){
          $('appFormMessage').textContent='Complete the PLI MWPA trustee details for the selected trustee type.';btn.disabled=false;return;
        }
      }
-     const minor= !mwpa && proposal.nominees.some(n=>n.date_of_birth && (Date.now()-new Date(n.date_of_birth+'T00:00:00').getTime())/31557600000<18);
-     if(minor && (!proposal.appointee?.full_name || proposal.appointee.full_name.trim().length<2)){$('appFormMessage').textContent='A nominee under 18 requires the appointee details.';btn.disabled=false;return;}
+     const ageOn=(date,reference)=>{const birth=new Date(date+'T00:00:00');let a=reference.getFullYear()-birth.getFullYear();if(reference.getMonth()<birth.getMonth()||(reference.getMonth()===birth.getMonth()&&reference.getDate()<birth.getDate()))a--;return a;};
+     const minor=!mwpa && proposal.nominees.some(n=>n.date_of_birth && ageOn(n.date_of_birth,new Date(proposal.proposal_date+'T00:00:00'))<18);
+     if(minor && (!proposal.appointee?.full_name || proposal.appointee.full_name.trim().length<2 || !proposal.appointee.relationship)){$('appFormMessage').textContent='A nominee under 18 requires the appointee details.';btn.disabled=false;return;}
      proposal.schema_version=2;
      proposal.template_id=$('appType').value==='PLI'?'PLI_A_2026_12_12':'RPLI_2026_12_12';
      proposal.proposal_date=$('proposalDate').value;
