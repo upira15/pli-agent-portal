@@ -1,6 +1,6 @@
 # PLI/RPLI Customer Form Specification
 
-Status: implementation specification based on the user-supplied sample PDFs. This is not a statement of current underwriting rules. Before production, the responsible India Post/CPC authority must confirm the latest form revision, scheme eligibility, thresholds, limits, wording and document requirements.
+Status: authenticated staff data-capture v2 deployed on 13 December 2026, based on the user-supplied sample PDFs. This is not a statement of current underwriting rules. Before production, the responsible India Post/CPC authority must confirm the latest form revision, scheme eligibility, thresholds, limits, wording and document requirements.
 
 ## Source templates
 - PLI: `PLI A.pdf`, 8 pages, regular Postal Life Insurance proposal (not a children policy).
@@ -9,7 +9,7 @@ Status: implementation specification based on the user-supplied sample PDFs. Thi
 - The website is an independent proposal-preparation portal, not an official India Post website.
 
 ## Shared form framework
-Both forms should be multi-section, save progress only after secure backend submission is implemented, and display a review screen before final submission. Required/optional status must be configurable and verified against current instructions; do not mark a field mandatory merely because it appears on a sample form.
+The authenticated staff dashboard now saves completed proposal records through the protected create-application Edge Function. The public home-page form remains a demonstration and does not accept customer submissions. PDF generation, supporting-document uploads and final review/approval remain pending. Required/optional status must be configurable and verified against current instructions; do not mark a field mandatory merely because it appears on a sample form.
 
 ### Agent and proposal reference
 - Agent/advisor code and name (resolved from an active staff record on the server; never trust a customer-entered code alone).
@@ -92,3 +92,12 @@ Both forms should be multi-section, save progress only after secure backend subm
 - Implement and test server-side customer submission, private uploads, role-based access and audit logs.
 - Map every field to exact PDF page/coordinates and test generated PDFs against the supplied originals.
 - Keep real customer data disabled until security and workflow tests pass.
+
+
+## Portal implementation note — 13 December 2026
+- The staff dashboard now writes `proposal_data` using `schema_version: 2`.
+- The form includes separate PLI and RPLI sections, with conditional PLI Yugal Suraksha spouse answers, sample higher-sum-assured fields, RPLI health/declaration fields, MWPA, nominee and minor-appointee validation.
+- Health questions are not preselected. The operator must record the proposer's explicit response.
+- Agent and immediate-superior details can be recorded; actual signatures, photographs, thumb impressions, medical examiner certification and official-use/receipt fields are not generated or fabricated.
+- Synthetic PLI, RPLI, minor-nominee and MWPA save-flow simulations passed. This does not replace live permission tests using an approved agent account.
+- The v2 data-capture form is not a filled-PDF feature. Keep production PDF output disabled until exact field coordinates, private template storage and rendered acceptance tests are complete.
