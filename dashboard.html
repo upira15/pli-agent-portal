@@ -12,44 +12,12 @@
 <label>Insurance type<select id="appType" required style="display:block;width:100%;padding:10px;margin-top:5px"><option value="PLI">PLI</option><option value="RPLI">RPLI</option></select></label>
 <label>Scheme<select id="appScheme" required style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
 <label id="assignAgentWrap" class="hidden">Assign to active agent<select id="assignAgent" style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
-<label>Proposer full name *<input id="appName" required maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Date of birth *<input id="appDob" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Gender<select id="appGender" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></label>
-<label>Marital status<select id="appMarital" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Married</option><option>Unmarried</option><option>Others</option></select></label>
-<label>Mobile number *<input id="appMobile" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Email<input id="appEmail" type="email" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Father's / Mother's name<input id="appParent" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Spouse name<input id="appSpouse" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Age proof type<input id="appAgeProof" maxlength="100" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Correspondence address *<textarea id="appAddress" required maxlength="1000" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label>
-<label>Village / Locality<input id="appVillage" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Post Office<input id="appPostOffice" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Taluka / District<input id="appDistrict" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>State<input id="appState" maxlength="100" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>PIN code<input id="appPin" inputmode="numeric" maxlength="6" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Occupation<input id="appOccupation" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Monthly income (₹)<input id="appIncome" type="number" min="0" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Existing PLI/RPLI policy?<select id="appExisting" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Not recorded</option><option>Yes</option><option>No</option></select></label>
-<label>Sum assured (₹)<input id="appSum" type="number" min="1" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Policy term (years)<input id="appTerm" type="number" min="1" step="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Age at maturity / premium ceasing age<input id="appMaturityAge" type="number" min="1" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Premium amount (₹)<input id="appPremium" type="number" min="0" step="0.01" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Premium frequency<select id="appFrequency" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Half Yearly</option><option>Yearly</option></select></label>
-<label>Initial premium payment mode<select id="appInitialMode" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Cash</option><option>Cheque</option><option>Credit Card</option><option>Debit Card</option><option>Online</option><option>Salary</option></select></label>
-<label>Subsequent premium payment mode<select id="appNextMode" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="">Select</option><option>Cash</option><option>Cheque</option><option>Credit Card</option><option>Debit Card</option><option>Online</option></select></label>
+<label>Proposal date<input id="proposalDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Declaration date<input id="declarationDate" type="date" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
 </div>
-<h3 style="margin:22px 0 8px">Nominees (up to three)</h3><p class="muted">If a nominee is under 18, appointee details are required. For multiple nominees, shares must total 100%.</p>
-<div id="nomineeFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
-<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 1</legend><label>Name<input id="nom1Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom1Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom1Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom1Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom1Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset><fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 2</legend><label>Name<input id="nom2Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom2Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom2Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom2Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom2Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset><fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee 3</legend><label>Name<input id="nom3Name" maxlength="160" style="display:block;width:100%;padding:8px"></label><label>Relationship<input id="nom3Relation" maxlength="80" style="display:block;width:100%;padding:8px"></label><label>Date of birth<input id="nom3Dob" type="date" style="display:block;width:100%;padding:8px"></label><label>Share %<input id="nom3Share" type="number" min="0" max="100" step="0.01" style="display:block;width:100%;padding:8px"></label><label>Mobile<input id="nom3Mobile" maxlength="10" style="display:block;width:100%;padding:8px"></label></fieldset>
-</div>
-<h3 style="margin:22px 0 8px">Appointee (if any nominee is a minor)</h3>
-<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
-<label>Appointee full name<input id="appointeeName" maxlength="160" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Relationship<input id="appointeeRelation" maxlength="80" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-<label>Date of birth<input id="appointeeDob" type="date" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
-</div>
-<p class="notice">This initial secure entry form records proposal details only. Health declarations, photographs, signatures, official-use and medical-examiner fields, and MWPA trustee/beneficiary attachments are not completed automatically. Do not invent answers or signatures. Verify every field against the official scheme-specific form before printing.</p>
-<button type="submit" style="background:var(--green);color:#fff;margin-top:14px">Save application securely</button><div id="appFormMessage" role="status" class="muted" style="margin-top:10px"></div>
+<div id="proposalFields"></div>
+<button type="submit" style="background:var(--green);color:#fff;margin-top:14px;padding:12px 18px;border:0;border-radius:9px;font-weight:800">Save completed application securely</button>
+<div id="appFormMessage" role="status" class="muted" style="margin-top:10px"></div>
 </form></section>
 <section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
 <section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Protected staff controls. Only the Primary Admin can appoint additional Admins.</p>
@@ -81,7 +49,238 @@ else{
    $('notice').textContent='Signed in successfully. Your access is controlled by your approved staff role.';
    const schemeMap={PLI:[['WLA','Whole Life Assurance'],['CWA','Convertible Whole Life Assurance'],['EA','Endowment Assurance'],['AEA','Anticipated Endowment Assurance'],['YS','Yugal Suraksha']],RPLI:[['WLA','Whole Life Assurance'],['CWLA','Convertible Whole Life Assurance'],['EA','Endowment Assurance'],['AEA','Anticipated Endowment Assurance'],['GY','Gram Suraksha']]};
    function refreshSchemes(){const type=$('appType').value;$('appScheme').innerHTML=schemeMap[type].map(x=>'<option value="'+x[0]+'">'+x[0]+' — '+x[1]+'</option>').join('');}
-   refreshSchemes();$('appType').addEventListener('change',refreshSchemes);
+
+   refreshSchemes();
+   const $form=$('applicationForm');
+   const field=(label,name,type='text',required=false,attrs='')=>'<label style="display:block;font-size:13px;font-weight:650;margin:8px 0">'+label+'<input name="'+name+'" type="'+type+'" '+(required?'required ':'')+attrs+' style="display:block;width:100%;padding:9px;margin-top:4px;border:1px solid var(--line);border-radius:8px"></label>';
+   const area=(label,name,required=false,attrs='')=>'<label style="display:block;font-size:13px;font-weight:650;margin:8px 0">'+label+'<textarea name="'+name+'" '+(required?'required ':'')+attrs+' style="display:block;width:100%;padding:9px;margin-top:4px;border:1px solid var(--line);border-radius:8px;min-height:64px"></textarea></label>';
+   const select=(label,name,opts,required=false)=>'<label style="display:block;font-size:13px;font-weight:650;margin:8px 0">'+label+'<select name="'+name+'" '+(required?'required ':'')+' style="display:block;width:100%;padding:9px;margin-top:4px;border:1px solid var(--line);border-radius:8px"><option value="">Select</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select></label>';
+   const yesNo=(label,name,required=true)=>select(label,name,['Yes','No'],required);
+   const section=(title,html,extra='')=>'<details open style="margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:12px" '+extra+'><summary style="font-weight:800;cursor:pointer">'+title+'</summary><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px">'+html+'</div></details>';
+   const pliHealth=[
+    'Tuberculosis, asthma, bronchitis, blood spitting or other respiratory disorders',
+    'Cancer, tumour, cysts or any other growth','Paralysis','Insanity',
+    'Heart/lung disease, chest pain, palpitation, rheumatic fever or heart disorder',
+    'Kidney disease, prostate, hydrocele or urinary-system disorder',
+    'Brain disease, depression, psychiatric/nervous ailment, multiple sclerosis, stroke or Parkinsonism',
+    'HIV positive, AIDS or other sexually transmitted disease','Hepatitis B, C or A','Epilepsy',
+    'Nervous disorder, gastritis, stomach/duodenal ulcer or hernia',
+    'Symptoms/ailment relating to liver or reproductive system','Leprosy',
+    'Physical deformity or handicap','Any other serious disease'
+   ];
+   const rpliHealth=[
+    'High blood pressure, angina, heart attack, stroke or other heart/circulation disorder',
+    'Diabetes, kidney or liver problem','Colitis or stomach, bowel or bladder growth',
+    'Asthma, bronchitis, pneumonia, TB or other respiratory/lung disorder',
+    'Ulcer, chronic diarrhoea, hepatitis or jaundice','Congenital disorder, anaemia, bleeding or blood disorder',
+    'Disorder of skin or lymph glands','Mental or nervous illness lasting over 3 months / requiring over 10 consecutive days off work',
+    'Reproductive organ or prostate disorder','Arthritis, gout, joint pain, muscle/bone fracture or disorder',
+    'AIDS, AIDS-related complication or test indicating HIV','Any form of cancer, tumour or growth',
+    'Any other illness, surgery or injury','Any physical deformity or handicap','Epilepsy','Paralysis'
+   ];
+   const questionFields=(questions,prefix,spouse=false)=>questions.map((q,i)=>select((i+1)+'. '+q,prefix+'.'+String(i+1).padStart(2,'0'),['Yes','No'],true)+(spouse?select('Spouse — '+(i+1),prefix+'_spouse.'+String(i+1).padStart(2,'0'),['Yes','No'],true):'')).join('');
+   const nomineeHtml=[0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px"><legend>Nominee '+(i+1)+'</legend>'+field('Full name','nominees.'+i+'.name')+field('Relationship','nominees.'+i+'.relationship')+field('Date of birth','nominees.'+i+'.date_of_birth','date')+select('Gender','nominees.'+i+'.gender',['Male','Female','Other'])+field('Share %','nominees.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+field('Aadhaar (optional)','nominees.'+i+'.aadhaar','text',false,'maxlength="12"')+field('Mobile','nominees.'+i+'.mobile','tel',false,'maxlength="10"')+field('Email','nominees.'+i+'.email','email')+area('Address','nominees.'+i+'.address')+'</fieldset>').join('');
+   const policyRows=(count,prefix,label)=>'<div style="grid-column:1/-1"><h4>'+label+'</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">'+Array.from({length:count},(_,i)=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Entry '+(i+1)+'</legend>'+field('Policy no.',prefix+'.'+i+'.policy_no')+field('Type',''+prefix+'.'+i+'.type')+field('Insurer (if applicable)',prefix+'.'+i+'.insurer')+field('Sum assured (₹)',prefix+'.'+i+'.sum_assured','number',false,'min="0"')+field('Maturity date',prefix+'.'+i+'.maturity_date','date')+'</fieldset>').join('')+'</div></div>';
+   const hospitalRows='<div style="grid-column:1/-1"><h4>Medical leave / hospitalisation during the last 3 years</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">'+[0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Record '+(i+1)+'</legend>'+field('Kind of leave','health.hospitalisations.'+i+'.kind_of_leave')+field('Ailment / reason','health.hospitalisations.'+i+'.ailment')+field('Hospital name','health.hospitalisations.'+i+'.hospital')+field('From','health.hospitalisations.'+i+'.from','date')+field('To','health.hospitalisations.'+i+'.to','date')+'</fieldset>').join('')+'</div></div>';
+   const commonIdentity=
+    field('Salutation','proposer.salutation')+
+    field('Full name (as per age proof) *','proposer.full_name','text',true,'maxlength="160" autocomplete="name"')+
+    field('First name','proposer.first_name')+field('Middle name','proposer.middle_name')+field('Last name','proposer.last_name')+
+    select('Father / Mother name type','proposer.parent_type',['Father','Mother'])+
+    field('Father’s / Mother’s full name','proposer.father_or_mother_name')+
+    field('Spouse name (if applicable)','proposer.spouse_name')+
+    select('Gender','proposer.gender',['Male','Female','Other'],true)+
+    select('Marital status','proposer.marital_status',['Married','Unmarried','Others'])+
+    field('Date of birth *','proposer.date_of_birth','date',true,'max="'+new Date().toISOString().slice(0,10)+'"')+
+    select('Age proof type','proposer.age_proof_type',['Birth Certificate','Matriculation Certificate','Driving Licence','Passport','PAN','Service Register Extract','Defence Identity Card','Other / Non-standard'])+
+    field('Age proof number / details','proposer.age_proof_detail')+
+    field('Aadhaar number (optional)','proposer.aadhaar','text',false,'inputmode="numeric" maxlength="12"')+
+    field('PAN (optional / as applicable)','proposer.pan','text',false,'maxlength="10"')+
+    field('Nationality','proposer.nationality');
+   const femaleDetails=
+    field('Number of children','female_details.children_count','number',false,'min="0"')+
+    yesNo('Are you pregnant now?','female_details.pregnant',false)+
+    field('Expected month of delivery','female_details.expected_delivery_month')+
+    field('Date of last delivery','female_details.last_delivery_date','date')+
+    area('Abortion / miscarriage / caesarean details (where applicable)','female_details.pregnancy_history');
+   const addressDetails=
+    '<div style="grid-column:1/-1"><h4>Communication address</h4></div>'+
+    field('Village / locality','proposer.communication_address.village')+
+    field('City','proposer.communication_address.city')+
+    field('Post office','proposer.communication_address.post_office')+
+    field('Taluka','proposer.communication_address.taluka')+
+    field('District','proposer.communication_address.district')+
+    field('State','proposer.communication_address.state')+
+    field('Country','proposer.communication_address.country')+
+    field('PIN code','proposer.communication_address.pin','text',false,'inputmode="numeric" maxlength="6"')+
+    yesNo('Permanent address same as communication?','proposer.same_address',true)+
+    '<div id="permanentAddressFields" style="grid-column:1/-1"><h4>Permanent address (complete if different)</h4><div class="grid">'+
+    field('Village / locality','proposer.permanent_address.village')+field('City','proposer.permanent_address.city')+
+    field('Post office','proposer.permanent_address.post_office')+field('Taluka','proposer.permanent_address.taluka')+
+    field('District','proposer.permanent_address.district')+field('State','proposer.permanent_address.state')+
+    field('Country','proposer.permanent_address.country')+field('PIN code','proposer.permanent_address.pin','text',false,'maxlength="6"')+'</div></div>'+
+    field('Phone with STD code','proposer.phone_std')+
+    field('Mobile number *','proposer.mobile','tel',true,'inputmode="numeric" maxlength="10" pattern="[0-9]{10}"')+
+    field('Email address','proposer.email','email');
+   const coverage=
+    yesNo('Do you already have any PLI/RPLI policy?','proposer.existing_policy',true)+
+    field('Customer ID (existing customer)','proposer.customer_id')+
+    field('Occupation','proposer.occupation')+
+    field('Occupation (other details)','proposer.occupation_other')+
+    field('Monthly income (₹)','proposer.monthly_income','number',false,'min="0"')+
+    field('Age at maturity / premium-ceasing age','coverage.maturity_age','number',false,'min="1"')+
+    field('Policy term (years)','coverage.policy_term_years','number',false,'min="1"')+
+    field('Sum assured (₹) *','coverage.sum_assured','number',true,'min="1" step="1"')+
+    field('Aggregate sum assured for threshold check (₹)','coverage.aggregate_sum_assured','number',false,'min="0"')+
+    field('Premium amount (₹)','coverage.premium','number',false,'min="0" step="0.01"')+
+    select('Initial premium payment mode','coverage.initial_payment_mode',['Cash','Cheque','Credit Card','Debit Card','Salary','Online'])+
+    select('Subsequent premium payment mode','coverage.subsequent_payment_mode',['Cash','Cheque','Credit Card','Debit Card','Salary','Online'])+
+    select('Premium payment frequency','coverage.premium_frequency',['Monthly','Quarterly','Half Yearly','Yearly']);
+   const nomineesSection=
+    '<div id="ordinaryNominees" style="grid-column:1/-1"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px">'+nomineeHtml+'</div></div>'+
+    '<div id="appointeeFields" style="grid-column:1/-1"><h4>Appointee — required if any nominee is a minor</h4><div class="grid">'+field('Appointee full name','appointee.full_name')+field('Relationship','appointee.relationship')+select('Gender','appointee.gender',['Male','Female','Other'])+field('Date of birth','appointee.date_of_birth','date')+area('Address','appointee.address')+field('Mobile','appointee.mobile','tel')+'</div></div>';
+   const mwpaFields=
+    yesNo('MWPA policy route selected?','mwpa.enabled',true)+
+    '<div id="mwpaDetails" style="grid-column:1/-1"><h4>MWPA beneficiaries (ordinary nomination is not used)</h4>'+
+    [0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Beneficiary '+(i+1)+'</legend>'+field('Name','mwpa.beneficiaries.'+i+'.name')+field('Date of birth','mwpa.beneficiaries.'+i+'.date_of_birth','date')+field('Relationship','mwpa.beneficiaries.'+i+'.relationship')+field('Share %','mwpa.beneficiaries.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+'</fieldset>').join('')+
+    '<h4>Trustee details</h4>'+select('Trustee type','mwpa.trustee.type',['Individual','Corporation'])+field('Trust name','mwpa.trustee.trust_name')+field('Trustee name (individual trust)','mwpa.trustee.name')+field('Trustee relationship','mwpa.trustee.relationship')+area('Trustee communication address','mwpa.trustee.address')+field('Trustee phone','mwpa.trustee.phone')+field('Trustee email','mwpa.trustee.email','email')+'</div>';
+   const pliEmployment=
+    select('Occupation category','employment.occupation_category',['Central Govt','State Govt','PSU','Railway','Bank','Telecom','Contractual','Joint Venture','Defence','Para Military Force','Cooperative Society','Deemed University / Educational Institution','Other'],false)+
+    field('Organisation','employment.organisation')+field('Designation','employment.designation')+
+    field('Date of entry into service','employment.service_entry_date','date')+
+    field('Immediate superior designation','employment.immediate_superior')+
+    field('PAN number','employment.pan')+field('DDO code','employment.ddo_code')+
+    area('Office address','employment.office_address')+field('Office phone with STD','employment.office_phone')+
+    field('Official email','employment.official_email','email')+
+    select('Qualification','employment.qualification',['Post Graduate','Graduate','Diploma','Senior Secondary','High School','Middle Class','Primary Education','Illiterate','Other']);
+   const spouseDetails=
+    field('Spouse full name','yugal_spouse.full_name')+field('Spouse date of birth','yugal_spouse.date_of_birth','date')+
+    select('Spouse gender','yugal_spouse.gender',['Male','Female','Other'])+
+    select('Spouse age proof type','yugal_spouse.age_proof_type',['Birth Certificate','Matriculation Certificate','Driving Licence','Passport','PAN','Service Register Extract','Defence Identity Card','Other'])+
+    field('Spouse age proof number','yugal_spouse.age_proof_detail')+
+    field('Spouse Aadhaar (optional)','yugal_spouse.aadhaar','text',false,'maxlength="12"')+
+    field('Spouse nationality','yugal_spouse.nationality');
+   const pliMoreHealth=
+    questionFields([
+     'Any tests/investigations advised, pending or undergone; hospitalised for check-up, observation, treatment or surgery',
+     'Diabetes / high blood sugar','High / low blood pressure',
+     'Referred to an oncologist or cancer hospital',
+     'Ailment, injury or accident requiring treatment/medication for more than a week',
+     'Thyroid or other endocrine disorder',
+     'Angioplasty, bypass, brain, heart valve or aorta surgery, or organ transplant',
+     'Disorder of eye, ear, nose, throat, sight, speech or hearing',
+     'Anaemia or blood-related disorder',
+     'Musculoskeletal disorder such as arthritis, recurrent back pain, slipped disc or spine/joint/limb disorder'
+    ],'health.additional_answers',true);
+   const femaleExtra=
+    yesNo('Ever had abortion, miscarriage or ectopic pregnancy?','health.female_additional.abortion',true)+
+    yesNo('Ever had gynaecological investigations, internal/breast checkups, mammogram or biopsy?','health.female_additional.investigations',true)+
+    yesNo('Ever consulted a doctor for breast/reproductive/menstrual/pregnancy/delivery irregularity or STI?','health.female_additional.consultation',true);
+   const habits=
+    ['Smoke / consume tobacco','Consume alcohol','Consume drugs','Any other habit adversely impacting health'].map((q,i)=>yesNo(q,'health.personal_habits.'+i+'.answer',true)+select('Frequency — '+q,'health.personal_habits.'+i+'.frequency',['Frequently','Occasionally'])).join('');
+   const suitability=
+    area('Affordable contribution — current / projected yearly and monthly','suitability.affordable_contribution')+
+    area('Current and projected income / expenditure','suitability.income_expenditure')+
+    field('Value of savings and assets (₹)','suitability.savings_assets','number',false,'min="0"')+
+    area('Details of savings / assets','suitability.financial_details')+
+    area('Family members / dependants (name, gender, relationship, DOB, occupation and financial dependency)','suitability.family_dependants')+
+    select('Life stage','suitability.life_stage',['Childhood','Young unmarried','Young married','Young married with children','Married with older children','Post-family / pre-retirement','Retirement'])+
+    select('Protection needs','suitability.protection_needs',['Life & Health','Savings and Investment','Pension'])+
+    select('Risk appetite','suitability.risk_appetite',['Low','Medium','High'])+
+    area('Recommended policy and insurer','suitability.recommended_policy')+
+    area('Current and future financial commitments','suitability.commitments')+
+    yesNo('Have risks, charges and obligations been explained?','suitability.risks_explained',true)+
+    area('Why is this policy suitable for the proposer?','suitability.reason')+
+    select('Product basis','suitability.product_basis',['Based on need','Based on demand','Agent recommendation']);
+   const healthCommon=
+    yesNo('Are you in sound health at present?','health.sound_health',true)+
+    questionFields(pliHealth,'health.answers.proposer',true)+
+    yesNo('Any family member (father, mother, brother, sister) suffered hereditary or infectious disease?','health.family_history.has_history',true)+
+    area('Family disease details if Yes','health.family_history.details')+
+    hospitalRows+
+    yesNo('Any physical deformity or congenital birth defect?','health.physical_deformity.has_deformity',true)+
+    area('Deformity type and details','health.physical_deformity.details')+
+    field('Family doctor name / contact','health.family_doctor');
+   const rpliHealthBlock=
+    yesNo('Are you in sound health at present?','health.sound_health',true)+
+    questionFields(rpliHealth,'health.answers.proposer',false)+
+    yesNo('Hospitalised during the last 3 years?','health.hospitalisation.has_hospitalised',true)+
+    hospitalRows+
+    yesNo('Any physical deformity or congenital birth defect?','health.physical_deformity.has_deformity',true)+
+    area('Deformity details if Yes','health.physical_deformity.details');
+   const declarations=
+    yesNo('Proposer confirms that the form has been read/explained and all answers are true to their knowledge','declarations.proposer_confirmed',true)+
+    yesNo('Surrender rules and relevant product terms have been explained','declarations.surrender_terms_explained',true)+
+    yesNo('Hypertension / diabetes declaration completed by proposer','declarations.hypertension_diabetes_declaration_completed',true)+
+    field('If applicable: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
+    field('Medical examination fee acknowledgement (₹, if applicable)','declarations.medical_exam_fee','number',false,'min="0"');
+   const rpliDeclaration=
+    field('Declaration name (as printed)','declarations.proponent_declaration_name')+
+    field('Son / wife / daughter of','declarations.declarant_parent_name')+
+    field('Age at declaration','declarations.declarant_age','number',false,'min="1"')+
+    yesNo('Proposer confirms RPLI declaration and suitability acknowledgement','declarations.proposer_confirmed',true)+
+    yesNo('Hypertension / diabetes declaration completed by proposer','declarations.hypertension_diabetes_declaration_completed',true)+
+    field('If applicable: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
+    field('Medical examination fee acknowledgement (₹, if applicable)','declarations.medical_exam_fee','number',false,'min="0"')+
+    yesNo('Was the proposer unable to read/write and the form explained by another person?','declarations.illiterate_declarant_applicable',true)+
+    field('Declarant name (if applicable)','declarations.illiterate_declarant.name')+
+    field('Language used to explain the form','declarations.illiterate_declarant.language')+
+    area('Declarant address','declarations.illiterate_declarant.address');
+   const pliOnly=section('PLI-specific details — employment, MWPA and Yugal Suraksha',
+    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>'+
+    '<div style="grid-column:1/-1"><h4>MWPA beneficiaries and trustee details</h4>'+mwpaFields+'</div>','id="pliSection"');
+   const rpliOnly=section('RPLI-specific details — MWPA and group reference',
+    field('Agent / advisor name','rpli.agent_name')+field('Group leader name','rpli.group_leader_name')+
+    field('Group leader code','rpli.group_leader_code')+
+    '<div style="grid-column:1/-1"><h4>MWPA beneficiaries (ordinary nomination not allowed)</h4>'+mwpaFields+'</div>','id="rpliSection"');
+   $('proposalFields').innerHTML=
+    section('1. Proposer identity',commonIdentity)+
+    '<div id="femaleFields">'+section('Female proposer details (where applicable)',femaleDetails)+'</div>'+
+    section('2. Contact and addresses',addressDetails)+
+    section('3. Occupation, existing policy, coverage and premium',coverage)+
+    section('4. Nomination and minor nominee appointee',nomineesSection,'id="nominationSection"')+
+    pliOnly+rpliOnly+
+    '<div id="pliHealth"><div id="pliYsHealth">'+section('5. PLI health declarations (proposer and YS spouse)',healthCommon,'id="pliHealthSection"')+'</div>'+
+    section('6. Additional PLI health questions — sample form trigger above ₹20 lakh',pliMoreHealth,'id="pliAdditionalSection"')+
+    section('7. Female additional health questions — PLI sample form',femaleExtra,'id="pliFemaleAdditionalSection"')+
+    section('8. Personal habits — PLI sample form',habits,'id="pliHabitsSection"')+
+    section('9. Suitability analysis — PLI sample form',suitability,'id="pliSuitabilitySection"')+
+    section('10. Proposer declarations and acknowledgements',declarations,'id="pliDeclarationSection"')+'</div>'+
+    '<div id="rpliHealth">'+section('5. RPLI health declarations',rpliHealthBlock,'id="rpliHealthSection"')+
+    section('6. RPLI proposer and illiterate-declarant declarations',rpliDeclaration,'id="rpliDeclarationSection"')+'</div>'+
+    section('Existing insurance policies',policyRows(6,'existing_pli_rpli_policies','Other PLI / RPLI policies')+policyRows(6,'other_insurer_policies','Other insurance-company policies'),'id="pliPoliciesSection"')+
+    '<div id="rpliPoliciesSection">'+section('Existing RPLI / PLI policies',policyRows(4,'existing_pli_rpli_policies','Other PLI / RPLI policies'))+'</div>'+
+    '<p class="notice">Privacy: this is a staff-only preparation form. Medical and identity details are sensitive and are stored only in the authenticated application record. Do not enter false answers. All health Yes/No questions start unanswered and must be answered from the proposer. Photos, actual signatures/thumb impressions, agent certification, medical-examiner fields and official-use/receipt fields remain blank until completed by the authorised person. PDF output is not yet enabled; page coordinates and visual tests must be completed before a filled official-template PDF can be released.</p>';
+   const setGroup=(id,show)=>{const el=$(id);if(!el)return;el.classList.toggle('hidden',!show);el.querySelectorAll('input,select,textarea').forEach(x=>{x.disabled=!show;});};
+   function refreshConditional(){
+    const kind=$('appType').value,scheme=$('appScheme').value;
+    setGroup('pliSection',kind==='PLI');setGroup('rpliSection',kind==='RPLI');
+    setGroup('pliHealth',kind==='PLI');setGroup('rpliHealth',kind==='RPLI');
+    setGroup('pliPoliciesSection',kind==='PLI');setGroup('rpliPoliciesSection',kind==='RPLI');
+    setGroup('pliAdditionalSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
+    setGroup('pliFemaleAdditionalSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000 && $form.elements.namedItem('proposer.gender')?.value==='Female');
+    setGroup('pliHabitsSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
+    setGroup('pliSuitabilitySection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
+    setGroup('ysFields',kind==='PLI' && scheme==='YS');
+    setGroup('pliYsHealth',kind==='PLI');
+    const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female';
+    setGroup('femaleFields',isFemale);
+    const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
+    setGroup('ordinaryNominees',!mwpa);setGroup('appointeeFields',!mwpa);
+    setGroup('mwpaDetails',mwpa);
+    const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
+    setGroup('permanentAddressFields',!same);
+    const ys=kind==='PLI' && scheme==='YS';
+    document.querySelectorAll('[name^="health.answers_spouse."]').forEach(x=>x.disabled=!ys);
+    document.querySelectorAll('[name^="health.additional_answers_spouse."]').forEach(x=>x.disabled=!ys);
+   }
+   $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='coverage.sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
+   $('appType').addEventListener('change',()=>{refreshSchemes();refreshConditional();});
+   $('appScheme').addEventListener('change',refreshConditional);
+   $form.elements.namedItem('proposal_date').value=new Date().toISOString().slice(0,10);
+   $form.elements.namedItem('declaration_date').value=new Date().toISOString().slice(0,10);
+   refreshConditional();
+
    if(p.role==='agent'){$('assignAgentWrap').classList.add('hidden');}
    else{
      $('assignAgentWrap').classList.remove('hidden');
@@ -89,14 +288,56 @@ else{
      if(agentErr)$('appFormMessage').textContent='Could not load active agents: '+agentErr.message;
      $('assignAgent').innerHTML=(agents||[]).filter(a=>a.agent_code).map(a=>'<option value="'+esc(a.agent_code)+'">'+esc(a.full_name)+' — '+esc(a.agent_code)+'</option>').join('');
    }
-   $('applicationForm').addEventListener('submit',async ev=>{
-     ev.preventDefault();const btn=$('applicationForm').querySelector('button[type=submit]');btn.disabled=true;$('appFormMessage').textContent='Saving securely…';
-     const nominees=[];for(let n=1;n<=3;n++){const name=$('nom'+n+'Name').value.trim();if(name)nominees.push({name,relationship:$('nom'+n+'Relation').value.trim(),date_of_birth:$('nom'+n+'Dob').value||null,share_percent:Number($('nom'+n+'Share').value||0),mobile:$('nom'+n+'Mobile').value.trim()});}
-     const proposal={proposer:{full_name:$('appName').value.trim(),date_of_birth:$('appDob').value,mobile:$('appMobile').value.trim(),gender:$('appGender').value,marital_status:$('appMarital').value,father_or_mother_name:$('appParent').value.trim(),spouse_name:$('appSpouse').value.trim(),age_proof:$('appAgeProof').value.trim(),email:$('appEmail').value.trim(),address:$('appAddress').value.trim(),village:$('appVillage').value.trim(),post_office:$('appPostOffice').value.trim(),district:$('appDistrict').value.trim(),state:$('appState').value.trim(),pin:$('appPin').value.trim(),occupation:$('appOccupation').value.trim(),monthly_income:$('appIncome').value?Number($('appIncome').value):null,existing_policy:$('appExisting').value},coverage:{sum_assured:$('appSum').value?Number($('appSum').value):null,policy_term_years:$('appTerm').value?Number($('appTerm').value):null,maturity_age:$('appMaturityAge').value?Number($('appMaturityAge').value):null,premium:$('appPremium').value?Number($('appPremium').value):null,premium_frequency:$('appFrequency').value,initial_payment_mode:$('appInitialMode').value,subsequent_payment_mode:$('appNextMode').value},nominees,appointee:{full_name:$('appointeeName').value.trim(),relationship:$('appointeeRelation').value.trim(),date_of_birth:$('appointeeDob').value||null}};
-     const payload={insurance_type:$('appType').value,scheme:$('appScheme').value,proposal_data:proposal};if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
+   $form.addEventListener('submit',async ev=>{
+     ev.preventDefault();
+     const btn=$form.querySelector('button[type=submit]');
+     btn.disabled=true;$('appFormMessage').textContent='Validating proposal details…';
+     const fd=new FormData($form),proposal={};
+     const setPath=(obj,path,value)=>{
+       const parts=path.replace(/\[(\d+)\]/g,'.$1').split('.');
+       let cur=obj;
+       parts.forEach((part,i)=>{
+         const last=i===parts.length-1,next=parts[i+1];
+         if(last){cur[part]=value;return;}
+         if(cur[part]===undefined)cur[part]=/^\d+$/.test(next)?[]:{};
+         cur=cur[part];
+       });
+     };
+     for(const [key,raw] of fd.entries()){
+       let value=raw;
+       const el=$form.elements.namedItem(key);
+       if(el && el.type==='number')value=raw===''?null:Number(raw);
+       setPath(proposal,key,value);
+     }
+     proposal.nominees=(proposal.nominees||[]).filter(n=>n && n.name && n.name.trim());
+     const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
+     if(same)proposal.proposer.permanent_address={...(proposal.proposer.communication_address||{})};
+     const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
+     proposal.nomination_mode=mwpa?'MWPA':'ORDINARY';
+     if(mwpa)proposal.nominees=[];
+     const proposer=proposal.proposer||{};
+     if(!proposer.full_name || proposer.full_name.trim().length<2){$('appFormMessage').textContent='Enter the proposer full name.';btn.disabled=false;return;}
+     if(!/^\d{10}$/.test(proposer.mobile||'')){$('appFormMessage').textContent='Enter a valid 10-digit mobile number.';btn.disabled=false;return;}
+     if(!proposer.date_of_birth || new Date(proposer.date_of_birth+'T00:00:00')>=new Date(new Date().toDateString())){$('appFormMessage').textContent='Enter a valid date of birth in the past.';btn.disabled=false;return;}
+     if(!mwpa && proposal.nominees.length>1){
+       const total=Math.round(proposal.nominees.reduce((sum,n)=>sum+Number(n.share_percent||0),0)*100);
+       if(total!==10000){$('appFormMessage').textContent='Nominee shares must total exactly 100%. Current total: '+(total/100)+'%.';btn.disabled=false;return;}
+     }
+     const minor= !mwpa && proposal.nominees.some(n=>n.date_of_birth && (Date.now()-new Date(n.date_of_birth+'T00:00:00').getTime())/31557600000<18);
+     if(minor && (!proposal.appointee?.full_name || proposal.appointee.full_name.trim().length<2)){$('appFormMessage').textContent='A nominee under 18 requires the appointee details.';btn.disabled=false;return;}
+     proposal.schema_version=2;
+     proposal.template_id=$('appType').value==='PLI'?'PLI_A_2026_12_12':'RPLI_2026_12_12';
+     proposal.proposal_date=$('proposalDate').value;
+     proposal.declaration_date=$('declarationDate').value;
+     proposal.agent_reference={staff_name:p.full_name||'',staff_role:p.role||'',agent_code:p.agent_code||''};
+     const payload={insurance_type:$('appType').value,scheme:$('appScheme').value,proposal_data:proposal};
+     if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
+     $('appFormMessage').textContent='Saving securely…';
      const {data,error}=await supabase.functions.invoke('create-application',{body:payload});
      if(error||data?.error){$('appFormMessage').textContent=data?.error||error.message;btn.disabled=false;return;}
-     $('appFormMessage').textContent='Saved successfully. Application number: '+data.application.application_number+'. Refreshing list…';$('applicationForm').reset();refreshSchemes();btn.disabled=false;location.reload();
+     $('appFormMessage').textContent='Saved securely. Application number: '+data.application.application_number+'. PDF generation is still pending coordinate verification.';
+     $form.reset();refreshSchemes();refreshConditional();btn.disabled=false;
+     location.reload();
    });
 
    $('applicationScope').textContent=p.role==='agent'?'Only applications assigned to your agent account are shown.':'All applications visible to your administrator role are shown.';
