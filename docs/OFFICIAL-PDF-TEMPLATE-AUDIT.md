@@ -32,7 +32,7 @@ Both are portrait A4-sized pages. PLI and RPLI are separate templates and must h
 2. Nominee/appointee continuation, existing policy details, coverage/premium and health questions.
 3. Proposer declaration and related signature/attestation sections.
 4. Medical examiner certificate and official-use sections.
-5. Printed instructions (not a customer data-entry page).
+5. Printed instructions only. The page is marked not to be scanned/uploaded; exclude it from the customer-filled PDF output.
 
 ## Coordinate convention
 
@@ -49,9 +49,16 @@ Both are portrait A4-sized pages. PLI and RPLI are separate templates and must h
 - [x] Confirmed source files and page counts.
 - [x] Confirmed page dimensions and calculated SHA-256 fingerprints.
 - [x] Visually reviewed page layouts.
+- [x] Authenticated staff data-capture v2 deployed and synthetic save-flow scenarios checked.
 - [ ] Exact field rectangles and checkbox centres measured and visually verified on every page.
 - [ ] Separate machine-readable PLI and RPLI coordinate manifests.
 - [ ] PDF overlay renderer and private server-side generation.
 - [ ] Dummy-data visual acceptance tests.
 
 **Important:** This audit is not the coordinate map and does not authorize live PDF generation. No coordinates should be guessed from this inventory. The next engineering step is to measure each fillable region against the original PDF and record it in versioned manifests. Official-use, medical examiner, and agent certification fields must remain unfilled unless the authorized person completes them.
+
+## Current portal status — 13 December 2026
+
+The expanded staff-only PLI/RPLI data-entry form has been deployed to GitHub Pages. It records proposal data as schema version 2 and keeps the public customer form disconnected. Synthetic PLI, RPLI, minor-nominee and MWPA save-flow tests passed. This is not approval to generate or submit a completed policy proposal.
+
+The PDF renderer remains disabled. The RPLI source archive has five pages, but page 5 is an instruction page marked not to be scanned/uploaded; the filled customer output must contain pages 1–4 only, subject to the current authorised office process. Exact coordinates still need to be measured and verified against the source PDFs before any filled PDF is used.
