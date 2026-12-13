@@ -41,7 +41,7 @@ The user has confirmed that the uploaded PLI A.pdf and RPLI.pdf are the current 
 - Page 2: nominee rows continuation; appointee for minor nominee; MWPA beneficiary; existing PLI/RPLI policies; coverage details; premium and payment modes/frequency; health section begins.
 - Page 3: health questions and hospitalisation/deformity details; proposer declaration; illiterate proposer/declarant declaration; agent/sales person declaration.
 - Page 4: medical examiner certificate and medical-officer notes; leave medical examiner fields blank for authorised completion.
-- Page 5: notes/instructions for filling; do not populate customer output with instruction page unless the office's current process explicitly requires it. Preserve template page unless approved output rules say otherwise.
+- Page 5: instructions only, explicitly marked not to be scanned/uploaded. Keep it in the archived source template, but exclude it from the customer-filled PDF output (pages 1–4 only), unless an authorised current office instruction supersedes this.
 
 ## Exact coordinate mapping is a separate mandatory engineering step
 The page/section inventory above is not a coordinate map. Before production, inspect each PDF page's dimensions and printed field positions, then create a field-to-page-coordinate manifest for every field. Verify coordinates by rendering filled test PDFs and visually comparing them with the original blank forms. Test long names, long addresses, multi-line answers, tick marks, nominee blocks, photos and signatures to ensure no overlap or clipping.
@@ -70,3 +70,11 @@ The page/section inventory above is not a coordinate map. Before production, ins
 
 ## Security boundary
 Do not enable real customer uploads or production PDF generation until the server-side submission, private file storage, role checks, audit logging and access controls are implemented and tested. No service-role or secret key may be committed to GitHub.
+
+
+## Current implementation state — 13 December 2026
+The staff dashboard has an authenticated PLI/RPLI data-entry form at `schema_version: 2`. Synthetic save-flow checks passed for regular PLI, regular RPLI, a minor nominee/appointee, PLI MWPA and RPLI MWPA. The Pages deployment completed successfully. This validates the client-side data assembly and static deployment, not a live database save with an approved agent account.
+
+PDF generation is deliberately disabled. Exact field rectangles and checkbox centres have not yet been measured, the private template storage path is not yet configured, and no fully populated PDF has passed visual review. Do not use a generated or manually approximated overlay as a completed official proposal.
+
+For the eventual RPLI output, use the original source template's pages 1–4 and omit the instruction-only fifth page. Keep the original five-page source file unchanged in the private archive.
