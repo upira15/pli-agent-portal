@@ -313,8 +313,8 @@ else{
    $('appType').addEventListener('change',()=>{refreshSchemes();refreshConditional();});
    $('proposalDate').max=new Date().toISOString().slice(0,10);$('declarationDate').max=new Date().toISOString().slice(0,10);
    $('appScheme').addEventListener('change',refreshConditional);
-   $form.elements.namedItem('proposal_date').value=new Date().toISOString().slice(0,10);
-   $form.elements.namedItem('declaration_date').value=new Date().toISOString().slice(0,10);
+   $('proposalDate').value=new Date().toISOString().slice(0,10);
+   $('declarationDate').value=new Date().toISOString().slice(0,10);
    refreshConditional();
 
    if(p.role==='agent'){$('assignAgentWrap').classList.add('hidden');}
