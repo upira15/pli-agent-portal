@@ -311,10 +311,11 @@ else{
    }
    $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='yugal_spouse.gender'||e.target.name==='coverage.sum_assured'||e.target.name==='coverage.aggregate_sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
    $('appType').addEventListener('change',()=>{refreshSchemes();refreshConditional();});
-   $('proposalDate').max=new Date().toISOString().slice(0,10);$('declarationDate').max=new Date().toISOString().slice(0,10);
+   const todayLocal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+   $('proposalDate').max=todayLocal();$('declarationDate').max=todayLocal();
    $('appScheme').addEventListener('change',refreshConditional);
-   $('proposalDate').value=new Date().toISOString().slice(0,10);
-   $('declarationDate').value=new Date().toISOString().slice(0,10);
+   $('proposalDate').value=todayLocal();
+   $('declarationDate').value=todayLocal();
    refreshConditional();
 
    if(p.role==='agent'){$('assignAgentWrap').classList.add('hidden');}
