@@ -226,19 +226,18 @@ else{
     field('Declarant name (if applicable)','declarations.illiterate_declarant.name')+
     field('Language used to explain the form','declarations.illiterate_declarant.language')+
     area('Declarant address','declarations.illiterate_declarant.address');
-   const pliOnly=section('PLI-specific details — employment, MWPA and Yugal Suraksha',
-    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>'+
-    '<div style="grid-column:1/-1"><h4>MWPA beneficiaries and trustee details</h4>'+mwpaFields+'</div>','id="pliSection"');
-   const rpliOnly=section('RPLI-specific details — MWPA and group reference',
+   const pliOnly=section('PLI-specific details — employment and Yugal Suraksha',
+    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>','id="pliSection"');
+   const rpliOnly=section('RPLI-specific details — agent and group reference',
     field('Agent / advisor name','rpli.agent_name')+field('Group leader name','rpli.group_leader_name')+
-    field('Group leader code','rpli.group_leader_code')+
-    '<div style="grid-column:1/-1"><h4>MWPA beneficiaries (ordinary nomination not allowed)</h4>'+mwpaFields+'</div>','id="rpliSection"');
+    field('Group leader code','rpli.group_leader_code'),'id="rpliSection"');
    $('proposalFields').innerHTML=
     section('1. Proposer identity',commonIdentity)+
     '<div id="femaleFields">'+section('Female proposer details (where applicable)',femaleDetails)+'</div>'+
     section('2. Contact and addresses',addressDetails)+
     section('3. Occupation, existing policy, coverage and premium',coverage)+
     section('4. Nomination and minor nominee appointee',nomineesSection,'id="nominationSection"')+
+    section('MWPA route — beneficiary and trustee details (nomination is not used)',mwpaFields,'id="mwpaSection"')+
     pliOnly+rpliOnly+
     '<div id="pliHealth"><div id="pliYsHealth">'+section('5. PLI health declarations (proposer and YS spouse)',healthCommon,'id="pliHealthSection"')+'</div>'+
     section('6. Additional PLI health questions — sample form trigger above ₹20 lakh',pliMoreHealth,'id="pliAdditionalSection"')+
@@ -257,13 +256,13 @@ else{
     setGroup('pliSection',kind==='PLI');setGroup('rpliSection',kind==='RPLI');
     setGroup('pliHealth',kind==='PLI');setGroup('rpliHealth',kind==='RPLI');
     setGroup('pliPoliciesSection',kind==='PLI');setGroup('rpliPoliciesSection',kind==='RPLI');
-    setGroup('pliAdditionalSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
-    setGroup('pliFemaleAdditionalSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000 && $form.elements.namedItem('proposer.gender')?.value==='Female');
-    setGroup('pliHabitsSection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
-    setGroup('pliSuitabilitySection',kind==='PLI' && Number($form.elements.namedItem('coverage.sum_assured')?.value||0)>2000000);
+    setGroup('pliAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
+    setGroup('pliFemaleAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000 && $form.elements.namedItem('proposer.gender')?.value==='Female');
+    setGroup('pliHabitsSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
+    setGroup('pliSuitabilitySection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('ysFields',kind==='PLI' && scheme==='YS');
     setGroup('pliYsHealth',kind==='PLI');
-    const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female';
+    const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female' || (kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
     setGroup('femaleFields',isFemale);
     const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
     setGroup('ordinaryNominees',!mwpa);setGroup('appointeeFields',!mwpa);
@@ -271,7 +270,7 @@ else{
     const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
     setGroup('permanentAddressFields',!same);
     const ys=kind==='PLI' && scheme==='YS';
-    document.querySelectorAll('[name^="health.answers_spouse."]').forEach(x=>x.disabled=!ys);
+    document.querySelectorAll('[name^="health.answers.proposer_spouse."]').forEach(x=>x.disabled=!ys);
     document.querySelectorAll('[name^="health.additional_answers_spouse."]').forEach(x=>x.disabled=!ys);
    }
    $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='coverage.sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
@@ -305,7 +304,7 @@ else{
      };
      for(const [key,raw] of fd.entries()){
        let value=raw;
-       const el=$form.elements.namedItem(key);
+       const el=[...$form.elements].find(x=>x.name===key&&!x.disabled);
        if(el && el.type==='number')value=raw===''?null:Number(raw);
        setPath(proposal,key,value);
      }
@@ -316,6 +315,7 @@ else{
      proposal.nomination_mode=mwpa?'MWPA':'ORDINARY';
      if(mwpa)proposal.nominees=[];
      const proposer=proposal.proposer||{};
+     const ca=proposer.communication_address||{};proposer.address=[ca.village,ca.city,ca.post_office,ca.taluka,ca.district,ca.state,ca.country,ca.pin].filter(Boolean).join(', ');
      if(!proposer.full_name || proposer.full_name.trim().length<2){$('appFormMessage').textContent='Enter the proposer full name.';btn.disabled=false;return;}
      if(!/^\d{10}$/.test(proposer.mobile||'')){$('appFormMessage').textContent='Enter a valid 10-digit mobile number.';btn.disabled=false;return;}
      if(!proposer.date_of_birth || new Date(proposer.date_of_birth+'T00:00:00')>=new Date(new Date().toDateString())){$('appFormMessage').textContent='Enter a valid date of birth in the past.';btn.disabled=false;return;}
