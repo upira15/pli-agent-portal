@@ -23,13 +23,25 @@ This is an independent preparation portal, not an official India Post website.
 - Health answers start blank. The form does not silently fill medical answers as “No”.
 - The public home-page form is still a demonstration page; it does not submit or save customer applications.
 
+### PDF integration — deployed; acceptance testing still pending
+- Fillable AcroForm versions of both official source forms have been created from the uploaded PDFs. PLI A remains 8 pages. RPLI proposal output uses pages 1–4 and omits its instruction-only source page 5.
+- Supabase Edge Functions `upload-official-templates` and `generate-official-pdf` are deployed and require a valid staff session. Template upload is restricted to the active Primary Admin.
+- The staff dashboard has a Primary Admin-only template-upload panel and a Generate / Download Official PDF action beside each saved application.
+- The generator selects the matching PLI or RPLI template, fills mapped fields, flattens the PDF, stores it in the private bucket, updates the application record, and returns a signed link valid for 10 minutes.
+- MWPA applications receive a continuation annexure for beneficiary/trustee details; ordinary nomination fields are not filled for MWPA.
+- The templates have not yet been uploaded by the Primary Admin. There are no saved application records yet, so the deployed generator has not passed a live end-to-end test.
+- The mapping covers major identity, date, address, occupation, policy, premium, nominee/appointee, health, declaration and agent fields. Some free-text or special-case data still needs comparison against synthetic filled PDFs before relying on the output.
+- The current PDF font supports English/Latin characters; unsupported scripts such as Tamil are rejected rather than silently corrupted. Long values that cannot fit are rejected for review.
+
 ### Still pending — do not treat the portal as production-ready
-- Exact coordinate mapping for every field and checkbox on the supplied original PDFs.
-- Private server-side PDF generation and page-by-page visual verification using the original templates.
+- Upload both fillable templates to private storage from the Primary Admin dashboard.
+- Run synthetic PLI, RPLI, Yugal Suraksha, multiple-nominee, minor-appointee and MWPA end-to-end PDF tests; inspect every page for clipping, omitted fields and checkbox alignment.
+- Add approved font support for Tamil and other scripts before entering those scripts into generated PDFs.
+- Confirm any field not represented on the official form and use an approved continuation sheet rather than placing information in an unrelated box.
 - Secure private uploads for actual photographs, age proofs and signatures/thumb impressions.
-- Completion of authorised agent certification, medical examiner certification and official-use/receipt fields by their proper users.
-- Confirmation of the current mandatory-field list, scheme rules, eligibility, premium calculations, aggregate limits and thresholds with the responsible India Post/CPC authority.
-- Final security review, retention policy and end-to-end tests with synthetic data.
+- Complete authorised agent certification, medical examiner certification and official-use/receipt fields through their proper users.
+- Confirm current mandatory fields, scheme rules, eligibility, premium calculations, aggregate limits and thresholds with the responsible India Post/CPC authority.
+- Complete security review, retention policy and formal acceptance testing with synthetic data.
 
 The supplied templates are separate:
 - **PLI:** `PLI A.pdf`, regular PLI proposal, 8 pages. This is not the PLI Children Policy form.
