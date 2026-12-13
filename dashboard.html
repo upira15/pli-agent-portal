@@ -156,6 +156,12 @@ else{
     field('Organisation','employment.organisation')+field('Designation','employment.designation')+
     field('Date of entry into service','employment.service_entry_date','date')+
     field('Immediate superior designation','employment.immediate_superior')+
+    select('Employment status (if applicable)','employment.employment_status',['Permanent','Temporary'])+
+    field('Immediate superior name (certificate section)','employment.superior_certificate.name')+
+    field('Superior office / organisation','employment.superior_certificate.organisation')+
+    field('Superior certificate date','employment.superior_certificate.date','date')+
+    field('Superior certificate place','employment.superior_certificate.place')+
+    field('Superior designation / seal details','employment.superior_certificate.designation')+
     field('PAN number','employment.pan')+field('DDO code','employment.ddo_code')+
     area('Office address','employment.office_address')+field('Office phone with STD','employment.office_phone')+
     field('Official email','employment.official_email','email')+
