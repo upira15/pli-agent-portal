@@ -39,7 +39,7 @@
 <input id="inviteCode" maxlength="20" placeholder="Agent code (agents only)" aria-label="Agent code" style="padding:10px;border:1px solid var(--line);border-radius:8px">
 <button type="submit" style="background:var(--green);color:#fff">Invite staff</button></form>
 <div id="staffActionMessage" class="muted" role="status"></div><div id="staffList"><div class="empty">Loading staff…</div></div></section>
-<div class="notice">Staff invitations and approval are protected by the server. Customer submissions, private uploads and official PDF generation are not enabled yet; do not accept real customer data.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
+<div class="notice">Customer self-submission is still disabled. Staff applications are saved securely. The Primary Admin must upload the two blank official fillable templates before the Generate PDF action can produce completed forms. Check every generated PDF before printing or submission.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
@@ -425,10 +425,19 @@ else{
    });
 
    $('applicationScope').textContent=p.role==='agent'?'Only applications assigned to your agent account are shown.':'All applications visible to your administrator role are shown.';
-   const {data:apps,error:ae}=await supabase.from('applications').select('id,application_number,insurance_type,status,created_at').order('created_at',{ascending:false}).limit(100);
+   const {data:apps,error:ae}=await supabase.from('applications').select('id,application_number,insurance_type,status,created_at,pdf_storage_path,pdf_generated_at').order('created_at',{ascending:false}).limit(100);
    if(ae)$('applications').innerHTML='<div class="error">Could not load applications: '+esc(ae.message)+'</div>';
    else if(!apps?.length)$('applications').innerHTML='<div class="empty">No applications have been submitted yet.</div>';
-   else{$('applications').innerHTML='<div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Type</th><th>Status</th><th>Received</th><th>Admin action</th></tr></thead><tbody>'+apps.map(a=>'<tr><td>'+esc(a.application_number||a.id)+'</td><td>'+esc(a.insurance_type)+'</td><td>'+esc(a.status)+'</td><td>'+esc(new Date(a.created_at).toLocaleString())+'</td><td>'+(p.role==='agent'?'—':'<select data-appstatus="'+esc(a.id)+'" style="padding:6px"><option value="">Change status</option>'+['under_review','pdf_ready','printed','forwarded','rejected'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select>')+'</td></tr>').join('')+'</tbody></table></div>';
+   else{$('applications').innerHTML='<div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Type</th><th>Status</th><th>Received</th><th>Official PDF</th><th>Admin action</th></tr></thead><tbody>'+apps.map(a=>'<tr><td>'+esc(a.application_number||a.id)+'</td><td>'+esc(a.insurance_type)+'</td><td>'+esc(a.status)+'</td><td>'+esc(new Date(a.created_at).toLocaleString())+'</td><td><button type="button" data-pdf="'+esc(a.id)+'" style="padding:7px 9px;background:var(--green);color:#fff">'+(a.pdf_storage_path?'Regenerate PDF':'Generate PDF')+'</button>'+(a.pdf_generated_at?'<div class="muted">Last generated '+esc(new Date(a.pdf_generated_at).toLocaleString())+'</div>':'')+'</td><td>'+(p.role==='agent'?'—':'<select data-appstatus="'+esc(a.id)+'" style="padding:6px"><option value="">Change status</option>'+['under_review','pdf_ready','printed','forwarded','rejected'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select>')+'</td></tr>').join('')+'</tbody></table></div>';
+   $('applications').querySelectorAll('button[data-pdf]').forEach(btn=>btn.addEventListener('click',async()=>{
+     btn.disabled=true;btn.textContent='Generating…';
+     const {data,error}=await supabase.functions.invoke('generate-official-pdf',{body:{application_id:btn.dataset.pdf}});
+     if(error||data?.error){alert(data?.error||error.message);btn.disabled=false;btn.textContent='Generate PDF';return;}
+     btn.textContent='PDF generated';
+     const a=document.createElement('a');a.href=data.signed_url;a.target='_blank';a.rel='noopener';a.textContent='Download completed official PDF';a.style.display='block';a.style.marginTop='5px';a.style.fontWeight='700';
+     btn.after(a);
+     const note=document.createElement('div');note.className='muted';note.textContent='Filled '+data.filled_text_fields+' text fields and '+data.filled_checkboxes+' checkboxes. Download link expires in 10 minutes.';a.after(note);
+   }));
    if(p.role!=='agent')$('applications').querySelectorAll('select[data-appstatus]').forEach(sel=>sel.addEventListener('change',async()=>{if(!sel.value)return;sel.disabled=true;const {data,error}=await supabase.functions.invoke('update-application-status',{body:{application_id:sel.dataset.appstatus,status:sel.value}});if(error||data?.error){alert(data?.error||error.message);sel.disabled=false;return;}location.reload();}));}
    if(p.role==='primary_admin'||p.role==='admin'){
     $('staffPanel').classList.remove('hidden');
