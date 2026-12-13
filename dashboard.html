@@ -287,7 +287,7 @@ else{
     document.querySelectorAll('[name^="health.answers.proposer_spouse."]').forEach(x=>x.disabled=!ys);
     document.querySelectorAll('[name^="health.additional_answers_spouse."]').forEach(x=>x.disabled=!ys);
    }
-   $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='coverage.sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
+   $form.addEventListener('change',e=>{if(e.target.name==='proposer.same_address'||e.target.name==='mwpa.enabled'||e.target.name==='proposer.gender'||e.target.name==='yugal_spouse.gender'||e.target.name==='coverage.sum_assured'||e.target.name==='coverage.aggregate_sum_assured'||e.target.id==='appType'||e.target.id==='appScheme')refreshConditional();});
    $('appType').addEventListener('change',()=>{refreshSchemes();refreshConditional();});
    $('appScheme').addEventListener('change',refreshConditional);
    $form.elements.namedItem('proposal_date').value=new Date().toISOString().slice(0,10);
