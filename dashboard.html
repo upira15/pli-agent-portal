@@ -142,8 +142,9 @@ else{
    const mwpaFields=
     yesNo('MWPA policy route selected?','mwpa.enabled',true)+
     '<div id="mwpaDetails" style="grid-column:1/-1"><h4>MWPA beneficiaries (ordinary nomination is not used)</h4>'+
-    [0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Beneficiary '+(i+1)+'</legend>'+field('Name','mwpa.beneficiaries.'+i+'.name')+field('Date of birth','mwpa.beneficiaries.'+i+'.date_of_birth','date')+field('Relationship','mwpa.beneficiaries.'+i+'.relationship')+field('Share %','mwpa.beneficiaries.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+'</fieldset>').join('')+
-    '<h4>Trustee details</h4>'+select('Trustee type','mwpa.trustee.type',['Individual','Corporation'])+field('Trust name','mwpa.trustee.trust_name')+field('Trustee name (individual trust)','mwpa.trustee.name')+field('Trustee relationship','mwpa.trustee.relationship')+area('Trustee communication address','mwpa.trustee.address')+field('Trustee phone','mwpa.trustee.phone')+field('Trustee email','mwpa.trustee.email','email')+'</div>';
+    [0,1,2].map(i=>'<fieldset style="border:1px solid var(--line);border-radius:9px;padding:8px"><legend>Beneficiary '+(i+1)+'</legend>'+field('Name','mwpa.beneficiaries.'+i+'.name')+field('Date of birth','mwpa.beneficiaries.'+i+'.date_of_birth','date')+field('Relationship','mwpa.beneficiaries.'+i+'.relationship')+field('Share %','mwpa.beneficiaries.'+i+'.share_percent','number',false,'min="0" max="100" step="0.01"')+'</fieldset>').join('')+'</div>';
+   const pliMwpaTrusteeFields='<div id="pliMwpaTrusteeFields" style="grid-column:1/-1"><h4>PLI MWPA trustee details</h4>'+
+    select('Trustee type','mwpa.trustee.type',['Individual','Corporation'])+field('Trust name','mwpa.trustee.trust_name')+field('Trustee name (individual trust)','mwpa.trustee.name')+field('Trustee relationship','mwpa.trustee.relationship')+area('Trustee communication address','mwpa.trustee.address')+field('Trustee phone','mwpa.trustee.phone')+field('Trustee email','mwpa.trustee.email','email')+'</div>';
    const pliEmployment=
     select('Occupation category','employment.occupation_category',['Central Govt','State Govt','PSU','Railway','Bank','Telecom','Contractual','Joint Venture','Defence','Para Military Force','Cooperative Society','Deemed University / Educational Institution','Other'],false)+
     field('Organisation','employment.organisation')+field('Designation','employment.designation')+
@@ -227,7 +228,7 @@ else{
     field('Language used to explain the form','declarations.illiterate_declarant.language')+
     area('Declarant address','declarations.illiterate_declarant.address');
    const pliOnly=section('PLI-specific details — employment and Yugal Suraksha',
-    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>','id="pliSection"');
+    pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div></div>'+pliMwpaTrusteeFields,'id="pliSection"');
    const rpliOnly=section('RPLI-specific details — agent and group reference',
     field('Agent / advisor name','rpli.agent_name')+field('Group leader name','rpli.group_leader_name')+
     field('Group leader code','rpli.group_leader_code'),'id="rpliSection"');
@@ -268,6 +269,7 @@ else{
     const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
     setGroup('ordinaryNominees',!mwpa);setGroup('appointeeFields',!mwpa);
     setGroup('mwpaDetails',mwpa);
+    setGroup('pliMwpaTrusteeFields',kind==='PLI' && mwpa);
     const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
     setGroup('permanentAddressFields',!same);
     const ys=kind==='PLI' && scheme==='YS';
@@ -328,8 +330,8 @@ else{
        const beneficiaries=(proposal.mwpa?.beneficiaries||[]).filter(x=>x&&x.name&&x.name.trim());
        if(!beneficiaries.length){$('appFormMessage').textContent='MWPA requires at least one beneficiary entry.';btn.disabled=false;return;}
        const trustee=proposal.mwpa?.trustee||{};
-       if(!trustee.type || (trustee.type==='Individual' && !trustee.name) || (trustee.type==='Corporation' && !trustee.trust_name)){
-         $('appFormMessage').textContent='Complete the MWPA trustee details for the selected trustee type.';btn.disabled=false;return;
+       if($('appType').value==='PLI' && (!trustee.type || (trustee.type==='Individual' && !trustee.name) || (trustee.type==='Corporation' && !trustee.trust_name))){
+         $('appFormMessage').textContent='Complete the PLI MWPA trustee details for the selected trustee type.';btn.disabled=false;return;
        }
      }
      const minor= !mwpa && proposal.nominees.some(n=>n.date_of_birth && (Date.now()-new Date(n.date_of_birth+'T00:00:00').getTime())/31557600000<18);
