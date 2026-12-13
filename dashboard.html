@@ -223,21 +223,32 @@ else{
     field('Age at declaration','declarations.proponent_age','number',false,'min="1"')+
     yesNo('Proposer confirms that the form has been read/explained and all answers are true to their knowledge','declarations.proposer_confirmed',true)+
     yesNo('Surrender rules and relevant product terms have been explained','declarations.surrender_terms_explained',true)+
-    yesNo('Hypertension / diabetes declaration completed by proposer','declarations.hypertension_diabetes_declaration_completed',true)+
-    field('If applicable: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
+    select('Proposer hypertension / diabetes declaration','declarations.hypertension_diabetes_status',['Not suffering / not under treatment','Suffering, but controlled with medical advice and medication'],true)+
+    field('If controlled: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
     field('Medical examination fee acknowledgement (₹, if applicable)','declarations.medical_exam_fee','number',false,'min="0"');
+   const spouseDeclaration='<div id="pliSpouseDeclarations" style="grid-column:1/-1"><h4>Yugal Suraksha spouse declaration</h4>'+
+    select('Spouse hypertension / diabetes declaration','declarations.spouse_hypertension_diabetes_status',['Not suffering / not under treatment','Suffering, but controlled with medical advice and medication'],true)+
+    field('If controlled: spouse duration in years','declarations.spouse_hypertension_diabetes_duration')+'</div>';
    const rpliDeclaration=
     field('Declaration name (as printed)','declarations.proponent_declaration_name')+
     field('Son / wife / daughter of','declarations.declarant_parent_name')+
     field('Age at declaration','declarations.declarant_age','number',false,'min="1"')+
     yesNo('Proposer confirms RPLI declaration and suitability acknowledgement','declarations.proposer_confirmed',true)+
-    yesNo('Hypertension / diabetes declaration completed by proposer','declarations.hypertension_diabetes_declaration_completed',true)+
-    field('If applicable: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
+    select('Proposer hypertension / diabetes declaration','declarations.hypertension_diabetes_status',['Not suffering / not under treatment','Suffering, but controlled with medical advice and medication'],true)+
+    field('If controlled: years with hypertension / diabetes','declarations.hypertension_diabetes_duration')+
     field('Medical examination fee acknowledgement (₹, if applicable)','declarations.medical_exam_fee','number',false,'min="0"')+
     yesNo('Was the proposer unable to read/write and the form explained by another person?','declarations.illiterate_declarant_applicable',true)+
     field('Declarant name (if applicable)','declarations.illiterate_declarant.name')+
     field('Language used to explain the form','declarations.illiterate_declarant.language')+
     area('Declarant address','declarations.illiterate_declarant.address');
+   const agentCertification=
+    field('Agent / sales person working as','agent_certification.working_as')+
+    field('BO / SO','agent_certification.office_bo_so')+
+    field('Division','agent_certification.division')+
+    select('Proposal recommendation','agent_certification.recommendation',['Recommended','Not recommended'])+
+    field('Certification date','agent_certification.date','date')+
+    field('Agent mobile','agent_certification.mobile','tel',false,'maxlength="10"')+
+    field('Agent email','agent_certification.email','email');
    const pliOnly=section('PLI-specific details — employment and Yugal Suraksha',
     pliEmployment+'<div id="ysFields" style="grid-column:1/-1"><h4>Yugal Suraksha spouse details (only for YS scheme)</h4><div class="grid">'+spouseDetails+'</div>'+yugalFemaleDetailsBlock+'</div>'+pliMwpaTrusteeFields,'id="pliSection"');
    const rpliOnly=section('RPLI-specific details — agent and group reference',
@@ -256,9 +267,10 @@ else{
     section('7. Female additional health questions — PLI sample form',femaleExtra,'id="pliFemaleAdditionalSection"')+
     section('8. Personal habits — PLI sample form',habits,'id="pliHabitsSection"')+
     section('9. Suitability analysis — PLI sample form',suitability,'id="pliSuitabilitySection"')+
-    section('10. Proposer declarations and acknowledgements',declarations,'id="pliDeclarationSection"')+'</div>'+
+    section('10. Proposer declarations and acknowledgements',declarations+spouseDeclaration,'id="pliDeclarationSection"')+
+    section('11. Agent / sales-person certification details (signature remains blank)',agentCertification,'id="pliAgentSection"')+'</div>'+
     '<div id="rpliHealth">'+section('5. RPLI health declarations',rpliHealthBlock,'id="rpliHealthSection"')+
-    section('6. RPLI proposer and illiterate-declarant declarations',rpliDeclaration,'id="rpliDeclarationSection"')+'</div>'+
+    section('6. RPLI proposer and illiterate-declarant declarations',rpliDeclaration,'id="rpliDeclarationSection"')+section('7. Agent / sales-person declaration details (signature remains blank)',agentCertification,'id="rpliAgentSection"')+'</div>'+
     section('Existing insurance policies',policyRows(6,'existing_pli_rpli_policies','Other PLI / RPLI policies')+policyRows(6,'other_insurer_policies','Other insurance-company policies'),'id="pliPoliciesSection"')+
     '<div id="rpliPoliciesSection">'+section('Existing RPLI / PLI policies',policyRows(4,'existing_pli_rpli_policies','Other PLI / RPLI policies'))+'</div>'+
     '<p class="notice">Privacy: this is a staff-only preparation form. Medical and identity details are sensitive and are stored only in the authenticated application record. Do not enter false answers. All health Yes/No questions start unanswered and must be answered from the proposer. Photos, actual signatures/thumb impressions, agent certification, medical-examiner fields and official-use/receipt fields remain blank until completed by the authorised person. PDF output is not yet enabled; page coordinates and visual tests must be completed before a filled official-template PDF can be released.</p>';
@@ -269,11 +281,14 @@ else{
     setGroup('pliHealth',kind==='PLI');setGroup('rpliHealth',kind==='RPLI');
     setGroup('pliPoliciesSection',kind==='PLI');setGroup('rpliPoliciesSection',kind==='RPLI');
     setGroup('pliAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
+    setGroup('pliAgentSection',kind==='PLI');
+    setGroup('rpliAgentSection',kind==='RPLI');
     setGroup('pliFemaleAdditionalSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000 && $form.elements.namedItem('proposer.gender')?.value==='Female');
     setGroup('pliHabitsSection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliSuitabilitySection',kind==='PLI' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('ysFields',kind==='PLI' && scheme==='YS');
     setGroup('ysFemaleFields',kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
+    setGroup('pliSpouseDeclarations',kind==='PLI' && scheme==='YS');
     setGroup('spouseHealthFields',kind==='PLI' && scheme==='YS');setGroup('spouseAdditionalHealthFields',kind==='PLI' && scheme==='YS' && Math.max(Number($form.elements.namedItem('coverage.sum_assured')?.value||0),Number($form.elements.namedItem('coverage.aggregate_sum_assured')?.value||0))>2000000);
     setGroup('pliYsHealth',kind==='PLI');
     const isFemale=$form.elements.namedItem('proposer.gender')?.value==='Female' || (kind==='PLI' && scheme==='YS' && $form.elements.namedItem('yugal_spouse.gender')?.value==='Female');
@@ -362,13 +377,23 @@ else{
      if(minor && (!proposal.appointee?.full_name || proposal.appointee.full_name.trim().length<2 || !proposal.appointee.relationship)){$('appFormMessage').textContent='A nominee under 18 requires the appointee details.';btn.disabled=false;return;}
      proposal.schema_version=2;
      proposal.template_id=$('appType').value==='PLI'?'PLI_A_2026_12_12':'RPLI_2026_12_12';
+     if(proposal.declarations?.hypertension_diabetes_status==='Suffering, but controlled with medical advice and medication' && !proposal.declarations.hypertension_diabetes_duration){
+       $('appFormMessage').textContent='Enter the duration for the proposer hypertension/diabetes declaration.';btn.disabled=false;return;
+     }
+     if($('appType').value==='PLI' && $('appScheme').value==='YS' && proposal.declarations?.spouse_hypertension_diabetes_status==='Suffering, but controlled with medical advice and medication' && !proposal.declarations.spouse_hypertension_diabetes_duration){
+       $('appFormMessage').textContent='Enter the duration for the Yugal Suraksha spouse declaration.';btn.disabled=false;return;
+     }
      proposal.proposal_date=$('proposalDate').value;
      proposal.declaration_date=$('declarationDate').value;
      const dobDate=new Date(proposer.date_of_birth+'T00:00:00'),asOfDate=new Date(proposal.proposal_date+'T00:00:00');
      let ageAtEntry=asOfDate.getFullYear()-dobDate.getFullYear();
      if(asOfDate.getMonth()<dobDate.getMonth() || (asOfDate.getMonth()===dobDate.getMonth() && asOfDate.getDate()<dobDate.getDate()))ageAtEntry--;
      proposal.proposer.age_at_entry=ageAtEntry;
-     proposal.agent_reference={prepared_by:p.full_name||'',prepared_by_role:p.role||'',assigned_agent_code:p.role==='agent'?(p.agent_code||''):$('assignAgent').value};
+     const assignedAgentCode=p.role==='agent'?(p.agent_code||''):$('assignAgent').value;
+     const selectedAgentLabel=p.role==='agent'?(p.full_name||''):($('assignAgent').selectedOptions[0]?.textContent||'');
+     const assignedAgentName=p.role==='agent'?(p.full_name||''):selectedAgentLabel.split(' — ')[0];
+     proposal.agent_reference={prepared_by:p.full_name||'',prepared_by_role:p.role||'',assigned_agent_code:assignedAgentCode,assigned_agent_name:assignedAgentName};
+     proposal.rpli=proposal.rpli||{};proposal.rpli.agent_name=assignedAgentName;proposal.rpli.agent_code=assignedAgentCode;
      const payload={insurance_type:$('appType').value,scheme:$('appScheme').value,proposal_data:proposal};
      if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
      $('appFormMessage').textContent='Saving securely…';
