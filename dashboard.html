@@ -20,6 +20,17 @@
 <div id="appFormMessage" role="status" class="muted" style="margin-top:10px"></div>
 </form></section>
 <section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
+
+<section class="panel hidden" id="templateUploadBox">
+  <h2>Official PDF templates — one-time setup</h2>
+  <p class="muted">Upload the two blank fillable PDFs created from the official PLI A.pdf and RPLI.pdf. They are stored in the private Supabase bucket; customer PDFs will never be public.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
+    <label>PLI fillable template<input id="pliTemplateFile" type="file" accept="application/pdf" style="display:block;margin-top:6px"></label>
+    <label>RPLI fillable template<input id="rpliTemplateFile" type="file" accept="application/pdf" style="display:block;margin-top:6px"></label>
+  </div>
+  <button id="uploadTemplatesBtn" type="button" style="background:var(--green);color:#fff;margin-top:12px">Upload both templates to private storage</button>
+  <div id="templateUploadStatus" class="muted" role="status" style="margin-top:9px"></div>
+</section>
 <section id="staffPanel" class="panel hidden"><h2>Staff directory</h2><p class="muted">Protected staff controls. Only the Primary Admin can appoint additional Admins.</p>
 <form id="inviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0">
 <input id="inviteName" required maxlength="120" placeholder="Staff full name" aria-label="Staff full name" style="padding:10px;border:1px solid var(--line);border-radius:8px">
@@ -421,6 +432,22 @@ else{
    if(p.role!=='agent')$('applications').querySelectorAll('select[data-appstatus]').forEach(sel=>sel.addEventListener('change',async()=>{if(!sel.value)return;sel.disabled=true;const {data,error}=await supabase.functions.invoke('update-application-status',{body:{application_id:sel.dataset.appstatus,status:sel.value}});if(error||data?.error){alert(data?.error||error.message);sel.disabled=false;return;}location.reload();}));}
    if(p.role==='primary_admin'||p.role==='admin'){
     $('staffPanel').classList.remove('hidden');
+    if(p.role==='primary_admin'){
+      $('templateUploadBox').classList.remove('hidden');
+      $('uploadTemplatesBtn').addEventListener('click',async()=>{
+        const pliFile=$('pliTemplateFile').files[0],rpliFile=$('rpliTemplateFile').files[0];
+        if(!pliFile||!rpliFile){$('templateUploadStatus').textContent='Choose both the PLI and RPLI PDF files first.';return;}
+        const btn=$('uploadTemplatesBtn');btn.disabled=true;$('templateUploadStatus').textContent='Uploading templates securely…';
+        try{
+          const formData=new FormData();formData.append('pli',pliFile,'PLI_official_fillable_template.pdf');formData.append('rpli',rpliFile,'RPLI_official_fillable_template.pdf');
+          const response=await fetch(SUPABASE_URL+'/functions/v1/upload-official-templates',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},body:formData});
+          const result=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+          if(!response.ok||!result.success)throw new Error(result.error||'Template upload failed.');
+          $('templateUploadStatus').textContent='Success: both official templates are stored privately.';
+        }catch(error){$('templateUploadStatus').textContent='Upload failed: '+(error.message||String(error));}
+        finally{btn.disabled=false;}
+      });
+    }
     if(p.role!=='primary_admin') $('adminRoleOption').remove();
     $('inviteRole').addEventListener('change',()=>{$('inviteCode').style.display=$('inviteRole').value==='agent'?'block':'none';});
     $('inviteForm').addEventListener('submit',async ev=>{
