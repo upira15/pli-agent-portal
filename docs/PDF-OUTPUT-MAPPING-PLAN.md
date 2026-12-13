@@ -72,9 +72,27 @@ The page/section inventory above is not a coordinate map. Before production, ins
 Do not enable real customer uploads or production PDF generation until the server-side submission, private file storage, role checks, audit logging and access controls are implemented and tested. No service-role or secret key may be committed to GitHub.
 
 
-## Current implementation state — 13 December 2026
-The staff dashboard has an authenticated PLI/RPLI data-entry form at `schema_version: 2`. Synthetic save-flow checks passed for regular PLI, regular RPLI, a minor nominee/appointee, PLI MWPA and RPLI MWPA. The Pages deployment completed successfully. This validates the client-side data assembly and static deployment, not a live database save with an approved agent account.
+## Current implementation state — 13 December 2026 (integration deployed; acceptance pending)
 
-PDF generation is deliberately disabled. Exact field rectangles and checkbox centres have not yet been measured, the private template storage path is not yet configured, and no fully populated PDF has passed visual review. Do not use a generated or manually approximated overlay as a completed official proposal.
+### Fillable templates
+- `PLI_official_fillable_template.pdf`: original PLI A.pdf artwork with 573 interactive AcroForm widgets across 8 pages. Page 8 remains untouched for medical examiner / postal office use.
+- `RPLI_official_fillable_template.pdf`: original RPLI.pdf artwork with 238 interactive widgets across 4 proposal pages. Source instruction page 5 is excluded from the customer proposal output; page 4 remains untouched for medical examiner / official use.
+- `fillable_field_manifest.csv` lists each field name, page, type and rectangle. `QA_REPORT.txt` records technical checks and representative synthetic visual samples.
+- The local template QA checked page geometry, field names, widget bounds, empty checkbox defaults, and representative text, date and checkbox rendering. This is not a live database test or formal postal acceptance.
 
-For the eventual RPLI output, use the original source template's pages 1–4 and omit the instruction-only fifth page. Keep the original five-page source file unchanged in the private archive.
+### Deployed integration
+- `upload-official-templates`: active Supabase Edge Function, JWT required, active Primary Admin only. It validates both PDF uploads and stores them in the private `pli-rpli-private` bucket under `templates/`.
+- `generate-official-pdf`: active Supabase Edge Function, JWT required. It verifies staff role and agent ownership, reads the saved application, fetches the matching private template, fills the mapped fields, flattens the PDF, stores it under `applications/{application-id}/`, updates `pdf_storage_path` and `pdf_generated_at`, writes an audit event and returns a signed download link valid for 10 minutes.
+- The staff dashboard includes a one-time template-upload panel for the Primary Admin and a Generate / Download Official PDF action beside each saved application.
+- MWPA applications receive a continuation annexure for beneficiary and (for PLI) trustee particulars. Ordinary nominee fields are not filled for MWPA.
+- Text values are sized to fit available text-field widths. Overlong values and unsupported non-Latin characters are rejected rather than silently truncated or corrupted.
+
+### Acceptance status
+- The Primary Admin has not yet uploaded the two fillable templates to the private bucket.
+- The production database currently has no application rows, so a live generated proposal has not yet been visually reviewed.
+- Field mapping is broad but needs a complete property-by-property comparison against populated synthetic PLI and RPLI applications. Do not treat the current build as production-verified.
+- Required next tests: ordinary PLI, ordinary RPLI, PLI Yugal Suraksha, one/two/three nominees, minor nominee/appointee, PLI and RPLI MWPA, explicit Yes/No health answers, long names/addresses and application ownership restrictions.
+- Any value that has no corresponding printed box should be placed only on a clearly labelled continuation page after approval, not squeezed into an unrelated field.
+- Signature, thumb impression, medical examiner, official-use and receipt areas remain blank for their proper users.
+
+For RPLI, retain the original five-page source file privately and use proposal pages 1–4 in the customer-filled output. Source page 5 explicitly says it is not to be scanned/uploaded.
