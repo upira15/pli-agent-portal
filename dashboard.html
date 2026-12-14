@@ -289,18 +289,7 @@ else{
     section('4. Nomination and minor nominee appointee',nomineesSection,'id="nominationSection"')+
     section('MWPA route — beneficiary and trustee details (nomination is not used)',mwpaFields,'id="mwpaSection"')+
     pliOnly+rpliOnly+
-    '<div id="pliHealth"><div id="pliYsHealth">'+section('5. PLI health declarations (proposer and YS spouse)',healthCommon,'id="pliHealthSection"')+'</div>'+
-    section('6. Additional PLI health questions — sample form trigger above ₹20 lakh',pliMoreHealth,'id="pliAdditionalSection"')+
-    section('7. Female additional health questions — PLI sample form',femaleExtra,'id="pliFemaleAdditionalSection"')+
-    section('8. Personal habits — PLI sample form',habits,'id="pliHabitsSection"')+
-    section('9. Suitability analysis — PLI sample form',suitability,'id="pliSuitabilitySection"')+
-    section('10. Proposer declarations and acknowledgements',declarations+spouseDeclaration,'id="pliDeclarationSection"')+
-    section('11. Agent / sales-person certification details (signature remains blank)',agentCertification,'id="pliAgentSection"')+'</div>'+
-    '<div id="rpliHealth">'+section('5. RPLI health declarations',rpliHealthBlock,'id="rpliHealthSection"')+
-    section('6. RPLI proposer and illiterate-declarant declarations',rpliDeclaration,'id="rpliDeclarationSection"')+section('7. Agent / sales-person declaration details (signature remains blank)',agentCertification,'id="rpliAgentSection"')+'</div>'+
-    section('Existing insurance policies',policyRows(6,'existing_pli_rpli_policies','Other PLI / RPLI policies')+policyRows(6,'other_insurer_policies','Other insurance-company policies'),'id="pliPoliciesSection"')+
-    '<div id="rpliPoliciesSection">'+section('Existing RPLI / PLI policies',policyRows(4,'existing_pli_rpli_policies','Other PLI / RPLI policies'))+'</div>'+
-    '<p class="notice">Privacy: this is a staff-only preparation form. Medical and identity details are sensitive and are stored only in the authenticated application record. Do not enter false answers. All health Yes/No questions start unanswered and must be answered from the proposer. Photos, actual signatures/thumb impressions, agent certification, medical-examiner fields and official-use/receipt fields remain blank until completed by the authorised person. PDF output is not yet enabled; page coordinates and visual tests must be completed before a filled official-template PDF can be released.</p>';
+    '<p class="notice">Privacy: this is a staff-only preparation form. Identity details are stored only in the authenticated application record. Photos, actual signatures/thumb impressions, agent certification, medical-examiner fields and official-use/receipt fields remain blank until completed by the authorised person. Check all entered details before generating the official PDF.</p>';
    const setGroup=(id,show)=>{const el=$(id);if(!el)return;el.classList.toggle('hidden',!show);el.querySelectorAll('input,select,textarea').forEach(x=>{x.disabled=!show;});};
    function refreshConditional(){
     const kind=$('appType').value,scheme=$('appScheme').value;
