@@ -367,18 +367,18 @@ else{
      }
      const fd=new FormData($form),proposal={};
      const ysSelected=$('appType').value==='PLI' && $('appScheme').value==='YS';
+     let attachments={};
      try{
        $('imageUploadStatus').textContent='Preparing images…';
        const proposerPhoto=await imageAsJpeg($('proposerPhotoFile').files[0],500,650);
        const proposerSignature=await imageAsJpeg($('proposerSignatureFile').files[0],900,260);
        if(!proposerPhoto||!proposerSignature)throw new Error('Upload both the proposer photo and handwritten signature.');
-       const attachments={proposer_photo:proposerPhoto,proposer_signature:proposerSignature};
+       attachments={proposer_photo:proposerPhoto,proposer_signature:proposerSignature};
        if(ysSelected){
          if($('spousePhotoFile').files[0])attachments.spouse_photo=await imageAsJpeg($('spousePhotoFile').files[0],500,650);
          if($('spouseSignatureFile').files[0])attachments.spouse_signature=await imageAsJpeg($('spouseSignatureFile').files[0],900,260);
        }
-       proposal.attachments=attachments;
-       $('imageUploadStatus').textContent='Images ready for secure saving.';
+       $('imageUploadStatus').textContent='Images prepared; they will be uploaded securely after the application is saved.';
      }catch(imageError){$('appFormMessage').textContent=imageError.message||String(imageError);btn.disabled=false;return;}
      const setPath=(obj,path,value)=>{
        const parts=path.replace(/\[(\d+)\]/g,'.$1').split('.');
@@ -456,7 +456,12 @@ else{
      $('appFormMessage').textContent='Saving securely…';
      const {data,error}=await supabase.functions.invoke('create-application',{body:payload});
      if(error||data?.error){$('appFormMessage').textContent=data?.error||error.message;btn.disabled=false;return;}
-     $('appFormMessage').textContent='Saved securely. Application number: '+data.application.application_number+'. PDF generation is still pending coordinate verification.';
+     $('appFormMessage').textContent='Application saved. Uploading photo and signature securely…';
+     $('imageUploadStatus').textContent='Uploading images to private application storage…';
+     const {data:imageData,error:imageError}=await supabase.functions.invoke('upload-application-images',{body:{application_id:data.application.id,images:attachments}});
+     if(imageError||imageData?.error){$('appFormMessage').textContent='Application '+data.application.application_number+' was saved, but image upload failed: '+(imageData?.error||imageError.message)+'. Please retry the image upload before generating the PDF.';btn.disabled=false;return;}
+     $('imageUploadStatus').textContent='Photo and signature securely uploaded.';
+     $('appFormMessage').textContent='Saved successfully: '+data.application.application_number+'. Photo and signature uploaded. You can now generate the official PDF from the Applications list.';
      $form.reset();refreshSchemes();refreshConditional();btn.disabled=false;
      location.reload();
    });
