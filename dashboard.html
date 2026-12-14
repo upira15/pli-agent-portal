@@ -365,6 +365,7 @@ else{
        if(!blob||blob.size>maxBytes)throw new Error('Image could not be compressed small enough. Choose a smaller image.');
        return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read image.'));reader.readAsDataURL(blob);});
      }
+     const fd=new FormData($form),proposal={};
      const ysSelected=$('appType').value==='PLI' && $('appScheme').value==='YS';
      try{
        $('imageUploadStatus').textContent='Preparing images…';
@@ -379,7 +380,6 @@ else{
        proposal.attachments=attachments;
        $('imageUploadStatus').textContent='Images ready for secure saving.';
      }catch(imageError){$('appFormMessage').textContent=imageError.message||String(imageError);btn.disabled=false;return;}
-     const fd=new FormData($form),proposal={};
      const setPath=(obj,path,value)=>{
        const parts=path.replace(/\[(\d+)\]/g,'.$1').split('.');
        let cur=obj;
