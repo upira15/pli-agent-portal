@@ -444,7 +444,14 @@ else{
      if(p.role!=='agent')payload.agent_code=$('assignAgent').value;
      $('appFormMessage').textContent='Saving securely…';
      const {data,error}=await supabase.functions.invoke('create-application',{body:payload});
-     if(error||data?.error){$('appFormMessage').textContent=data?.error||error.message;btn.disabled=false;return;}
+     if(error||data?.error){
+       let detail=data?.error||error?.message||'Application could not be saved.';
+       if(error?.context && typeof error.context.clone==='function'){
+         try{const responseBody=await error.context.clone().json();detail=responseBody?.error||responseBody?.message||detail;}catch{}
+       }
+       $('appFormMessage').textContent=detail;
+       btn.disabled=false;return;
+     }
      $('appFormMessage').textContent='Application saved. Uploading photo and signature securely…';
      $('imageUploadStatus').textContent='Uploading images to private application storage…';
      const {data:imageData,error:imageError}=await supabase.functions.invoke('upload-application-images',{body:{application_id:data.application.id,images:attachments}});
