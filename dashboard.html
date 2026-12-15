@@ -337,7 +337,8 @@ else{
      if(agentErr)$('appFormMessage').textContent='Could not load active agents: '+agentErr.message;
      $('assignAgent').innerHTML=(agents||[]).filter(a=>a.agent_code&&(a.role==='agent'||a.role==='primary_admin')).map(a=>'<option value="'+esc(a.agent_code)+'">'+esc(a.full_name)+' — '+esc(a.agent_code)+'</option>').join('');
    }
-   $form.addEventListener('submit',async ev=>{
+   $form.addEventListener('invalid',ev=>{const field=ev.target;const label=field.closest('label')?.childNodes?.[0]?.textContent?.trim()||field.name||field.id||'a required field';$('appFormMessage').textContent='Please complete the required field: '+label+'. The application has not been saved yet.';},{capture:true});
+    $form.addEventListener('submit',async ev=>{
      ev.preventDefault();
      const btn=$form.querySelector('button[type=submit]');
      btn.disabled=true;$('appFormMessage').textContent='Validating proposal details…';
