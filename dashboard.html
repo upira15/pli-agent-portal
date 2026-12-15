@@ -333,9 +333,9 @@ else{
    if(p.role==='agent'){$('assignAgentWrap').classList.add('hidden');}
    else{
      $('assignAgentWrap').classList.remove('hidden');
-     const {data:agents,error:agentErr}=await supabase.from('staff_profiles').select('agent_code,full_name').eq('role','agent').eq('status','active').order('full_name');
+     const {data:agents,error:agentErr}=await supabase.from('staff_profiles').select('agent_code,full_name,role').eq('status','active').order('full_name');
      if(agentErr)$('appFormMessage').textContent='Could not load active agents: '+agentErr.message;
-     $('assignAgent').innerHTML=(agents||[]).filter(a=>a.agent_code).map(a=>'<option value="'+esc(a.agent_code)+'">'+esc(a.full_name)+' — '+esc(a.agent_code)+'</option>').join('');
+     $('assignAgent').innerHTML=(agents||[]).filter(a=>a.agent_code&&(a.role==='agent'||a.role==='primary_admin')).map(a=>'<option value="'+esc(a.agent_code)+'">'+esc(a.full_name)+' — '+esc(a.agent_code)+'</option>').join('');
    }
    $form.addEventListener('submit',async ev=>{
      ev.preventDefault();
