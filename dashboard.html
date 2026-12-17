@@ -471,7 +471,7 @@ else{
    $('applications').querySelectorAll('button[data-pdf]').forEach(btn=>btn.addEventListener('click',async()=>{
      btn.disabled=true;btn.textContent='Generating…';
      const {data,error}=await supabase.functions.invoke('generate-official-pdf',{body:{application_id:btn.dataset.pdf}});
-     if(error||data?.error){alert(data?.error||error.message);btn.disabled=false;btn.textContent='Generate PDF';return;}
+     if(error||data?.error){const detail=data?.diagnostics?('\n\nPDF mapping diagnostics:\n'+JSON.stringify(data.diagnostics,null,2)):'';alert((data?.error||error.message)+detail);btn.disabled=false;btn.textContent='Generate PDF';return;}
      btn.textContent='PDF generated';
      const a=document.createElement('a');a.href=data.signed_url;a.target='_blank';a.rel='noopener';a.textContent='Download completed official PDF';a.style.display='block';a.style.marginTop='5px';a.style.fontWeight='700';
      btn.after(a);
