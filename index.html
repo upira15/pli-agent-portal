@@ -135,7 +135,7 @@ document.getElementById('customerForm').addEventListener('submit',async e=>{
   button.disabled=true;button.textContent='Submitting…';result.classList.remove('show');
   const [photo,signature]=await Promise.all([filePayload('photo',2*1024*1024),filePayload('signature',1024*1024)]);
   const response=await fetch('https://qtpzvnlgjbiyjxukmmnm.supabase.co/functions/v1/submit-customer-application',{
-   method:'POST',headers:{'Content-Type':'application/json','apikey':'${SUPABASE_ANON_KEY}'},
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_7xAOMVQjANxmtI4uLlLEWw_ArT6Q7d4'},
    body:JSON.stringify({insurance_type:kind,agent_code:value('agentCode').toUpperCase(),scheme:value('scheme'),proposal_data:proposal,photo,signature,website:value('website')})
   });
   const payload=await response.json().catch(()=>({error:'Unexpected server response'}));
