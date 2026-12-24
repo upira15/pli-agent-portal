@@ -24,11 +24,11 @@ footer{text-align:center;color:#778781;font-size:11px;padding:25px}
 <body>
 <header><div class="brand"><div class="logo">PI</div><div>POSTAL INSURANCE<small>Customer proposal form</small></div></div><a href="login.html" style="font-size:12px;color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:999px;padding:8px 12px">Agent / Admin Login</a></header>
 <main>
-<section class="hero"><div class="eyebrow">Customer application portal · Preview</div><h1>Complete your insurance proposal</h1><p>Choose PLI or RPLI, enter your details and submit the proposal to the agent whose link you received.</p></section>
-<div class="notice"><strong>Preview only:</strong> This website is not yet connected to secure application storage or agent accounts. Do not enter real personal, financial, medical or identity information, and do not upload real documents until secure submission is enabled.</div>
+<section class="hero"><div class="eyebrow">Customer application portal</div><h1>Complete your insurance proposal</h1><p>Choose PLI or RPLI, enter your details and submit the proposal to the agent whose link you received.</p></section>
+<div class="notice">Enter the details requested for your selected proposal. Your application will be securely sent to the active agent code you provide. Health declarations and official-use sections are not collected here.</div>
 <nav class="switch" aria-label="Insurance type"><a id="pliLink" href="?type=PLI">PLI application</a><a id="rpliLink" href="?type=RPLI">RPLI application</a></nav>
 <section class="panel">
-<h2 id="formTitle">PLI proposal details</h2><p class="sub">Fields marked <span class="req">*</span> are required in this demonstration. The final mandatory-field rules will be checked against the official form and current instructions.</p>
+<h2 id="formTitle">PLI proposal details</h2><p class="sub">Complete the highlighted customer details from the proposal form. Fields marked <span class="req">*</span> are required for submission.</p>
 <form id="customerForm">
 <div class="section">Agent reference</div>
 <div class="grid">
@@ -80,10 +80,14 @@ footer{text-align:center;color:#778781;font-size:11px;padding:25px}
 <div class="field"><label for="nomineeShare">Share percentage (%)</label><input id="nomineeShare" type="number" min="0.01" max="100" step="0.01" placeholder="e.g. 100"><span class="help">For multiple nominees, combined shares should total 100%.</span></div>
 <div class="field"><label for="nomineeAadhaar">Nominee Aadhaar number (optional)</label><input id="nomineeAadhaar" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="12-digit Aadhaar number"><span class="help">Do not enter a real Aadhaar number in this preview.</span></div>
 </div>
-<div class="section">Declarations and documents</div>
-<p class="help">Health declarations, medical history, identity-document numbers, photo/signature uploads and official/agent certificates will be added after private storage and access controls are ready. These must not be collected through this public prototype.</p>
-<label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-top:16px"><input type="checkbox" id="demoConsent" required style="margin-top:4px"> I understand this is a demonstration only and that my test entries will not be saved or sent to an agent.</label>
-<div class="actions"><button class="btn secondary" type="reset">Clear form</button><button class="btn primary" type="submit">Preview application</button></div>
+<div class="section">Photo and signature</div>
+<div class="grid">
+<div class="field"><label for="photo">Recent passport-size photograph</label><input id="photo" type="file" accept="image/jpeg,image/png"><span class="help">JPG/PNG only; maximum 2 MB.</span></div>
+<div class="field"><label for="signature">Proponent signature / thumb impression</label><input id="signature" type="file" accept="image/jpeg,image/png"><span class="help">JPG/PNG only; maximum 1 MB.</span></div>
+</div>
+<div class="field" style="position:absolute;left:-10000px" aria-hidden="true"><label for="website">Leave blank</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-top:16px"><input type="checkbox" id="customerConsent" required style="margin-top:4px"> I confirm that the information entered above is correct and agree to submit it to the agent identified by the Agent ID.</label>
+<div class="actions"><button class="btn secondary" type="reset">Clear form</button><button class="btn primary" type="submit">Submit application</button></div>
 </form>
 <div id="result" class="result" role="status"></div>
 </section>
@@ -104,13 +108,42 @@ document.getElementById('rpliLink').href='?type=RPLI'+(agent?'&agent='+encodeURI
 (kind==='PLI'?pliSchemes:rpliSchemes).forEach(([code,name])=>{const o=document.createElement('option');o.value=code;o.textContent=code+' — '+name;scheme.appendChild(o)});
 if(agent){document.getElementById('agentCode').value=agent;document.getElementById('agentCode').readOnly=true}
 document.getElementById('proposalDate').value=new Date().toISOString().slice(0,10);
-document.getElementById('customerForm').addEventListener('submit',e=>{
+async function filePayload(inputId,maxBytes){
+ const file=document.getElementById(inputId).files[0];
+ if(!file)return null;
+ if(!['image/jpeg','image/png'].includes(file.type))throw new Error('Please select a JPG or PNG image.');
+ if(file.size>maxBytes)throw new Error('The '+(inputId==='photo'?'photo':'signature')+' file is too large.');
+ return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,mime_type:file.type,base64:String(r.result).split(',')[1]});r.onerror=()=>reject(new Error('Could not read selected image.'));r.readAsDataURL(file)});
+}
+document.getElementById('customerForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),result=document.getElementById('result');
+ if(document.getElementById('website').value)return;
  const mobile=document.getElementById('mobile').value.trim();
  if(!/^\d{10}$/.test(mobile)){alert('Please enter a valid 10-digit mobile number.');return}
- const ref='DEMO-'+kind+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
- const result=document.getElementById('result');result.classList.add('show');
- result.textContent='Preview prepared ('+ref+'). This is not a real submission: no customer details have been saved or sent. Secure backend, customer submission and agent dashboard connection are still pending.';
+ const value=id=>document.getElementById(id)?.value?.trim()||'';
+ const date=id=>value(id)||null;
+ const nominees=[];
+ if(value('nomineeName'))nominees.push({name:value('nomineeName'),relationship:value('nomineeRelation'),date_of_birth:date('nomineeDob'),mobile:value('nomineeMobile'),share_percent:Number(value('nomineeShare')||100),aadhaar:value('nomineeAadhaar')});
+ const proposal={
+  proposal_date:date('proposalDate'),
+  proposer:{full_name:value('fullName'),gender:value('gender'),date_of_birth:date('dob'),marital_status:value('marital'),father_or_mother_name:value('parentName'),spouse_name:value('spouseName'),age_proof_type:value('ageProof'),nationality:value('nationality'),existing_policy:value('existing'),mobile,email:value('email'),communication_address:{full_address:value('address'),post_office:value('postOffice'),taluka_district:value('taluka'),state:value('state'),pin:value('pin')},occupation:value('occupation'),monthly_income:value('income')},
+  coverage:{sum_assured:value('sumAssured'),policy_term_years:value('term'),maturity_age:value('maturityAge'),premium:value('premium'),premium_payment_frequency:value('frequency'),initial_payment_mode:value('initialMode'),subsequent_payment_mode:value('subsequentMode')},
+  nominees
+ };
+ try{
+  button.disabled=true;button.textContent='Submitting…';result.classList.remove('show');
+  const [photo,signature]=await Promise.all([filePayload('photo',2*1024*1024),filePayload('signature',1024*1024)]);
+  const response=await fetch('https://qtpzvnlgjbiyjxukmmnm.supabase.co/functions/v1/submit-customer-application',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'${SUPABASE_ANON_KEY}'},
+   body:JSON.stringify({insurance_type:kind,agent_code:value('agentCode').toUpperCase(),scheme:value('scheme'),proposal_data:proposal,photo,signature,website:value('website')})
+  });
+  const payload=await response.json().catch(()=>({error:'Unexpected server response'}));
+  if(!response.ok||!payload.success)throw new Error(payload.error||'Submission failed. Please contact your agent.');
+  result.classList.add('show');result.innerHTML='<strong>Application submitted successfully.</strong><br>Application ID: '+payload.application.application_number+'<br>Your details have been sent to the linked agent.';
+  form.reset();document.getElementById('proposalDate').value=new Date().toISOString().slice(0,10);
+ }catch(err){result.classList.add('show');result.textContent=err.message||'Could not submit. Please try again.'}
+ finally{button.disabled=false;button.textContent='Submit application'}
 });
 </script>
 </body>
