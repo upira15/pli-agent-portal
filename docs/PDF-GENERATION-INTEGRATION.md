@@ -40,6 +40,12 @@ Generated PDFs are saved privately under `applications/{application-id}/` and th
 
 The Supabase service key is used only inside the server function. It must never be added to browser JavaScript or GitHub.
 
+## December 26, 2026 generator update
+- RPLI fillable proposal template is four pages because source page 5 is the instruction page marked not to be scanned/uploaded. The generator page-count check now expects four RPLI pages (PLI remains eight pages).
+- Health declarations and medical answers are not collected or populated. Printed health sections remain blank for completion by the proposer/authorised person.
+- PLI proposer handwritten signature is placed in both marked proposer-signature locations; RPLI proposer signature is placed in its marked signature box.
+- Only the PLI MWPA beneficiary/trustee details receive a continuation sheet; unrelated health, suitability and agent-certification details are not appended.
+
 ## Current limits and safety rules
 - Template upload has not yet been completed from a signed-in Primary Admin browser session.
 - There are currently no live application rows, so real end-to-end PDF generation has not yet been tested.
