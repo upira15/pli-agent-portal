@@ -48,7 +48,7 @@
 <input id="inviteCode" maxlength="20" placeholder="Agent code (agents only)" aria-label="Agent code" style="padding:10px;border:1px solid var(--line);border-radius:8px">
 <button type="submit" style="background:var(--green);color:#fff">Invite staff</button></form>
 <div id="staffActionMessage" class="muted" role="status"></div><div id="staffList"><div class="empty">Loading staff…</div></div></section>
-<div class="notice">Customer self-submission is still disabled. Staff applications are saved securely. The Primary Admin must upload the two blank official fillable templates before the Generate PDF action can produce completed forms. Check every generated PDF before printing or submission.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
+<div class="notice">Customer self-submission is still disabled. Staff applications are saved securely. The official PLI and RPLI fillable templates are already stored in private storage. Generate the PDF from a saved application, review every page, and only then print or submit it.</div></main><footer>Independent PLI/RPLI proposal-preparation portal · Not an official India Post website</footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
@@ -289,7 +289,7 @@ else{
     section('4. Nomination and minor nominee appointee',nomineesSection,'id="nominationSection"')+
     section('MWPA route — beneficiary and trustee details (nomination is not used)',mwpaFields,'id="mwpaSection"')+
     pliOnly+rpliOnly+
-    '<p class="notice">Privacy: this is a staff-only preparation form. Identity details are stored only in the authenticated application record. Photos, actual signatures/thumb impressions, agent certification, medical-examiner fields and official-use/receipt fields remain blank until completed by the authorised person. Check all entered details before generating the official PDF.</p>';
+    '<p class="notice">Health declarations are not collected or auto-filled. The uploaded proposer photograph and handwritten signature are placed in the marked spaces. Agent certification, medical-examiner and official-use/receipt fields remain reserved for the authorised person. Check all entered details before generating the official PDF.</p>';
    const setGroup=(id,show)=>{const el=$(id);if(!el)return;el.classList.toggle('hidden',!show);el.querySelectorAll('input,select,textarea').forEach(x=>{x.disabled=!show;});};
    function refreshConditional(){
     const kind=$('appType').value,scheme=$('appScheme').value;
@@ -312,7 +312,7 @@ else{
     setGroup('femaleFields',$form.elements.namedItem('proposer.gender')?.value==='Female');
     const mwpa=$form.elements.namedItem('mwpa.enabled')?.value==='Yes';
     setGroup('ordinaryNominees',!mwpa);setGroup('appointeeFields',!mwpa);
-    setGroup('mwpaDetails',mwpa);
+    setGroup('mwpaSection',kind==='PLI');setGroup('mwpaDetails',mwpa);
     setGroup('pliMwpaTrusteeFields',kind==='PLI' && mwpa);
     const same=$form.elements.namedItem('proposer.same_address')?.value==='Yes';
     setGroup('permanentAddressFields',!same);
