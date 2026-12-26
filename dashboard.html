@@ -28,7 +28,7 @@
 <button type="submit" style="background:var(--green);color:#fff;margin-top:14px;padding:12px 18px;border:0;border-radius:9px;font-weight:800">Save completed application securely</button>
 <div id="appFormMessage" role="status" class="muted" style="margin-top:10px"></div>
 </form></section>
-<section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><div id="applications"><div class="empty">Loading applications…</div></div></section>
+<section class="panel"><h2>Applications</h2><p class="muted" id="applicationScope">Your permitted applications will appear here.</p><p><button type="button" data-excel="PLI">Download PLI data for Excel</button> <button type="button" data-excel="RPLI">Download RPLI data for Excel</button> <span id="excelStatus" class="muted" role="status"></span></p><div id="applications"><div class="empty">Loading applications…</div></div></section>
 
 <section class="panel hidden" id="templateUploadBox">
   <h2>Official PDF templates — one-time setup</h2>
@@ -52,6 +52,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
+import { toCsv } from './excel-export.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fatal(msg){$('notice').className='error';$('notice').textContent=msg;}
@@ -463,6 +464,16 @@ else{
      location.reload();
    });
 
+   document.querySelectorAll('button[data-excel]').forEach(b=>b.addEventListener('click',async()=>{
+     const type=b.dataset.excel;$('excelStatus').textContent='Preparing…';
+     const {data,error}=await supabase.from('applications').select('*').eq('insurance_type',type).order('created_at',{ascending:false}).limit(500);
+     if(error){$('excelStatus').textContent=error.message;return;}
+     const {csv,count}=toCsv(data,type);
+     if(!count){$('excelStatus').textContent='No '+type+' applications found.';return;}
+     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=type+'_web_data.csv';a.click();
+     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+     $('excelStatus').textContent=count+' record(s) downloaded, newest first.';
+   }));
    $('applicationScope').textContent=p.role==='agent'?'Only applications assigned to your agent account are shown.':'All applications visible to your administrator role are shown.';
    const {data:apps,error:ae}=await supabase.from('applications').select('id,application_number,insurance_type,status,created_at,pdf_storage_path,pdf_generated_at').order('created_at',{ascending:false}).limit(100);
    if(ae)$('applications').innerHTML='<div class="error">Could not load applications: '+esc(ae.message)+'</div>';
