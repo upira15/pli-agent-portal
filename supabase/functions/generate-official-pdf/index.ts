@@ -384,8 +384,9 @@ Deno.serve(async (req: Request) => {
     }
     const mappingDiagnostics={template_form_field_count:fieldNames.size,proposed_text_values:Object.keys(values.t).length,nonempty_text_values:Object.entries(values.t).slice(0,60),matched_text_values:filledText,unmatched_text_values:unmatchedText,proposed_checkbox_values:Object.keys(values.c).length,matched_checkbox_values:filledChecks,unmatched_checkbox_values:unmatchedChecks,matched_text_fields:mappedTextFields.slice(0,60),unmatched_text_fields:unmappedTextFields.slice(0,60),text_field_type_sample:textFieldTypeSample.slice(0,30),text_write_errors:textWriteErrors,template_field_name_sample:Array.from(fieldNames).slice(0,120),proposal_root_keys:Object.keys(proposal),proposer_data_keys:Object.keys(obj(proposal.proposer)),template_path:templatePath};
     if(filledText<5) return reply({success:false,error:"PDF field mapping failed. Only "+filledText+" text fields matched; no blank PDF was saved.",diagnostics:mappingDiagnostics},200);
+    // Update appearances once, then flatten without repeating that pass.
     form.updateFieldAppearances(baseFont);
-    form.flatten();
+    form.flatten({updateFieldAppearances:false});
 
     // Insert uploaded customer photographs and handwritten signatures into the
     // reserved spaces on the official templates. Never fill agent/official boxes.
@@ -487,7 +488,7 @@ Deno.serve(async (req: Request) => {
     // budget on the official templates.
     const generatedPageCount=pdf.getPageCount();
     if(generatedPageCount < expectedPages) return reply({error:"Generated PDF validation failed: original official pages are missing."},500);
-    const output=await pdf.save({useObjectStreams:false,addDefaultPage:false});
+    const output=await pdf.save({useObjectStreams:true,addDefaultPage:false,updateFieldAppearances:false});
     if(output.length<1000) return reply({error:"Generated PDF validation failed: output is unexpectedly small."},500);
     if(output.length>9*1024*1024) return reply({error:"Generated PDF exceeds the private bucket file limit"},413);
     const safeNo=str(app.application_number).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80);
