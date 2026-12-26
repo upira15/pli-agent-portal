@@ -472,10 +472,11 @@ else{
      btn.disabled=true;btn.textContent='Generating…';
      const {data,error}=await supabase.functions.invoke('generate-official-pdf',{body:{application_id:btn.dataset.pdf}});
      if(error||data?.error){const detail=data?.diagnostics?('\n\nPDF mapping diagnostics:\n'+JSON.stringify(data.diagnostics,null,2)):'';alert((data?.error||error.message)+detail);btn.disabled=false;btn.textContent='Generate PDF';return;}
-     btn.textContent='PDF generated';
+     btn.textContent='PDF ready';
+     const preview=document.createElement('a');preview.href=data.preview_url||data.signed_url;preview.target='_blank';preview.rel='noopener';preview.textContent='Preview completed official PDF';preview.style.display='block';preview.style.marginTop='5px';preview.style.fontWeight='700';
      const a=document.createElement('a');a.href=data.signed_url;a.target='_blank';a.rel='noopener';a.textContent='Download completed official PDF';a.style.display='block';a.style.marginTop='5px';a.style.fontWeight='700';
-     btn.after(a);
-     const note=document.createElement('div');note.className='muted';note.textContent='Filled '+data.filled_text_fields+' text fields and '+data.filled_checkboxes+' checkboxes. Download link expires in 10 minutes.';a.after(note);
+     btn.after(preview);preview.after(a);
+     const note=document.createElement('div');note.className='muted';note.textContent='Preview the completed form before downloading. Filled '+data.filled_text_fields+' text fields and '+data.filled_checkboxes+' checkboxes. Links expire in 10 minutes.';a.after(note);
    }));
    if(p.role!=='agent')$('applications').querySelectorAll('select[data-appstatus]').forEach(sel=>sel.addEventListener('change',async()=>{if(!sel.value)return;sel.disabled=true;const {data,error}=await supabase.functions.invoke('update-application-status',{body:{application_id:sel.dataset.appstatus,status:sel.value}});if(error||data?.error){alert(data?.error||error.message);sel.disabled=false;return;}location.reload();}));}
    if(p.role==='primary_admin'||p.role==='admin'){
