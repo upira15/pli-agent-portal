@@ -499,6 +499,8 @@ Deno.serve(async (req: Request) => {
     const {error:updateError}=await db.from("applications").update({pdf_storage_path:path,pdf_generated_at:generatedAt,status:nextStatus,updated_at:generatedAt}).eq("id",id);
     if(updateError) return reply({error:"PDF was stored, but the application record could not be updated"},500);
     await db.from("application_events").insert({application_id:id,actor_user_id:u.user.id,event_type:"official_pdf_generated",details:{insurance_type:kind,filled_text_fields:filledText,filled_checkboxes:filledChecks}});
+    const {data:preview,error:previewError}=await bucket.createSignedUrl(path,600);
+    if(previewError||!preview?.signedUrl) return reply({error:"PDF was generated and stored, but a preview link could not be created"},500);
     const {data:signed,error:signedError}=await bucket.createSignedUrl(path,600,{"download":safeNo+"-"+kind+"-official.pdf"});
     if(signedError||!signed?.signedUrl) return reply({error:"PDF was generated and stored, but a download link could not be created"},500);
     return reply({
@@ -509,7 +511,7 @@ Deno.serve(async (req: Request) => {
       unmapped_text_field_names:unmappedTextFields.slice(0,40),
       unmapped_checkbox_field_names:unmappedCheckboxFields.slice(0,40),
       field_mapping_diagnostics:mappingDiagnostics,
-      pdf_storage_path:path,signed_url:signed.signedUrl,
+      pdf_storage_path:path,preview_url:preview.signedUrl,signed_url:signed.signedUrl,
       signed_url_expires_in_seconds:600,
       warning:"Check the completed PDF carefully. This automated fill is a preparation aid, not approval by India Post. Signature, medical examiner and postal-office sections remain blank."
     });
