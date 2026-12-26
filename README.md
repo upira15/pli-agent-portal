@@ -18,7 +18,7 @@ This is an independent preparation portal, not an official India Post website.
 - Agents save applications to their own agent account. Admins can assign a proposal to an active agent.
 - Application records are stored in Supabase with Row Level Security; agents see their own assigned applications and Admins see the applications permitted by their role.
 - Application status workflow: submitted, under review, PDF ready, printed, forwarded, or rejected.
-- Expanded authenticated PLI/RPLI form captures proposer identity, dates, contact and address details, occupation/employment details, existing-policy details, coverage/premium inputs, up to three nominees, minor-nominee appointee information, MWPA beneficiaries, and form-specific declaration/health information.
+- Authenticated staff form captures the selected PLI/RPLI customer fields: proposer identity, address/contact, applicable occupation/employment details, up to three nominees, minor-nominee appointee, PLI MWPA details, coverage and premium. Health declarations are not collected or auto-filled.
 - PLI and RPLI scheme lists and conditional sections are kept separate. PLI Yugal Suraksha has spouse-specific fields. RPLI has its own health and declaration sections.
 - Health answers start blank. The form does not silently fill medical answers as “No”.
 - The public home-page form is still a demonstration page; it does not submit or save customer applications.
@@ -27,10 +27,10 @@ This is an independent preparation portal, not an official India Post website.
 - Fillable AcroForm versions of both official source forms have been created from the uploaded PDFs. PLI A remains 8 pages. RPLI proposal output uses pages 1–4 and omits its instruction-only source page 5.
 - Supabase Edge Functions `upload-official-templates` and `generate-official-pdf` are deployed and require a valid staff session. Template upload is restricted to the active Primary Admin.
 - The staff dashboard has a Primary Admin-only template-upload panel and a Generate / Download Official PDF action beside each saved application.
-- The generator selects the matching PLI or RPLI template, fills mapped fields, flattens the PDF, stores it in the private bucket, updates the application record, and returns a signed link valid for 10 minutes.
+- The generator selects the matching original-layout template, fills mapped fields, inserts the proposer photograph and handwritten signature in the marked spaces, flattens the PDF, stores it privately, updates the application record, and returns a signed link valid for 10 minutes. RPLI output is four proposal pages; its instruction-only fifth page is excluded.
 - MWPA applications receive a continuation annexure for beneficiary/trustee details; ordinary nomination fields are not filled for MWPA.
-- The templates have not yet been uploaded by the Primary Admin. There are no saved application records yet, so the deployed generator has not passed a live end-to-end test.
-- The mapping covers major identity, date, address, occupation, policy, premium, nominee/appointee, health, declaration and agent fields. Some free-text or special-case data still needs comparison against synthetic filled PDFs before relying on the output.
+- Both templates are uploaded in private storage. Existing saved records are present; two generated PDFs are recorded. The latest generator version still requires fresh synthetic PLI and RPLI acceptance tests after the December field-selection changes.
+- The mapping is being narrowed to the fields selected in the user's highlighted PLI/RPLI references. Health answers, suitability and unselected declaration details are not copied into generated PDFs. PLI proposer signature is inserted in both marked signature locations; RPLI proposer signature is inserted in its marked signature box.
 - The current PDF font supports English/Latin characters; unsupported scripts such as Tamil are rejected rather than silently corrupted. Long values that cannot fit are rejected for review.
 
 ### Still pending — do not treat the portal as production-ready
