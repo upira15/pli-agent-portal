@@ -418,7 +418,8 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         handler.removeCallbacks(poller);
-        // Tests intentionally pause with the screen; no hidden background monitoring.
+        if (testRunning) finishTest("Interrupted: app left foreground");
+        // Monitoring and stability tests do not continue invisibly in the background.
     }
 
     @Override protected void onDestroy() {
