@@ -5,7 +5,7 @@ on:
     paths:
       - '5g-signal-guard/**'
       - '.github/workflows/build-5g-signal-guard.yml'
-    branches: [ main ]
+    branches: [ main, 5g-signal-guard-v1.1 ]
 permissions:
   contents: read
 jobs:
